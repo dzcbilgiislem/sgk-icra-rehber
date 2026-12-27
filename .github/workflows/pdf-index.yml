@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'pdfs/**'
+      - 'Notlar/**'
       - 'scripts/index_pdfs.py'
   workflow_dispatch:
 
