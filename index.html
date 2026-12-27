@@ -5,25 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>İcraRehber - SGK 6183 Hibrit Asistanı</title>
     <meta name="theme-color" content="#1e3a8a">
-    <meta name="description" content="SGK İcra Servisi memurları için 6183-5510 mevzuat rehberi (2024/12, 2024/15, 2026/7, 2026/24).">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: { sgk: { navy: '#1e3a8a', blue: '#1e40af', dark: '#0f2557', slate: '#475569', bg: '#f1f5f9' } }
-                }
-            }
-        }
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }
     </script>
     <style>
         body { background-color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 10px); }
         .fade-in { animation: fadeIn 0.2s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -40,266 +31,192 @@
     <div id="icra-lock-screen" class="fixed inset-0 z-[99999] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);">
         <div class="bg-white w-full max-w-[340px] rounded-2xl p-6 shadow-2xl text-center border border-slate-200">
             <div class="w-14 h-14 bg-blue-50 text-[#1e3a8a] rounded-2xl flex items-center justify-center mx-auto mb-3.5 border border-blue-100">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                </svg>
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
             </div>
-            <h2 class="text-xl font-extrabold text-[#1e3a8a] tracking-tight">İcraRehber</h2>
+            <h2 class="text-xl font-extrabold text-[#1e3a8a]">İcraRehber</h2>
             <p class="text-xs text-slate-500 mt-1 mb-5">Devam etmek için giriş şifresini girin</p>
-            <input type="password" id="icra-pin-input" inputmode="numeric" placeholder="Şifre" autocomplete="off" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-center text-lg font-bold tracking-widest text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a] focus:bg-white transition mb-3">
-            <label class="flex items-center justify-center gap-2 text-xs text-slate-600 font-medium mb-4 cursor-pointer select-none">
-                <input type="checkbox" id="icra-remember-me" checked class="w-4 h-4 rounded accent-[#1e3a8a]">
-                <span>Bu cihazda beni hatırla</span>
-            </label>
-            <button id="icra-pin-btn" onclick="checkLockPin()" class="w-full py-3 bg-[#1e3a8a] hover:bg-[#1e40af] text-white rounded-xl text-sm font-bold shadow-md active:scale-[0.98] transition">Giriş Yap</button>
-            <p id="icra-pin-error" class="hidden mt-3 text-xs font-semibold text-red-600">Şifre hatalı, lütfen tekrar deneyin.</p>
+            <input type="password" id="icra-pin-input" inputmode="numeric" placeholder="Şifre" autocomplete="off" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-center text-lg font-bold tracking-widest mb-3 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+            <label class="flex items-center justify-center gap-2 text-xs text-slate-600 font-medium mb-4 cursor-pointer"><input type="checkbox" id="icra-remember-me" checked class="w-4 h-4 accent-[#1e3a8a]"><span>Bu cihazda beni hatırla</span></label>
+            <button onclick="checkLockPin()" class="w-full py-3 bg-[#1e3a8a] text-white rounded-xl text-sm font-bold shadow-md active:scale-[0.98]">Giriş Yap</button>
+            <p id="icra-pin-error" class="hidden mt-3 text-xs font-semibold text-red-600">Şifre hatalı.</p>
         </div>
     </div>
 
-    <!-- UYGULAMA ÇERÇEVESİ -->
     <div class="w-full max-w-md bg-[#f1f5f9] min-h-screen flex flex-col relative shadow-2xl border-x border-slate-200">
-        <header class="bg-[#1e3a8a] text-white sticky top-0 z-30 shadow-md">
-            <div class="px-3.5 py-3 flex items-center justify-between gap-2">
-                <div class="flex items-center space-x-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 shrink-0">
-                        <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <h1 class="text-sm font-extrabold leading-tight tracking-tight truncate">İcraRehber</h1>
-                            <span id="version-badge" class="text-[9px] font-bold bg-[#1e40af] text-blue-100 px-1.5 py-0.5 rounded border border-blue-400/30">v2026.12.27.3</span>
-                        </div>
-                        <p class="text-[10px] text-blue-200 font-medium truncate">SGK 6183 Hibrit Asistanı</p>
-                    </div>
+        <!-- HEADER -->
+        <header class="bg-[#1e3a8a] text-white sticky top-0 z-30 shadow-md px-3.5 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <h1 class="text-sm font-extrabold">İcraRehber</h1>
+                    <span id="version-badge" class="text-[9px] font-bold bg-[#1e40af] text-blue-100 px-1.5 py-0.5 rounded">v2026.12.27.4</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <div id="network-badge" class="flex items-center space-x-1.5 px-2 py-1 rounded-full text-[10px] font-bold border transition-all">
-                        <span id="network-dot" class="w-2 h-2 rounded-full"></span>
-                        <span id="network-text" class="truncate max-w-[110px]">Çevrimiçi</span>
-                    </div>
-                    <button onclick="lockApp()" title="Uygulamayı Kilitle" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white active:scale-95 transition flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                        </svg>
-                    </button>
-                </div>
+                <p class="text-[10px] text-blue-200 truncate">Güncel Değerler (2026/24 &amp; 2026/15)</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <div id="network-badge" class="flex items-center space-x-1 px-2 py-1 rounded-full text-[10px] font-bold border"><span id="network-dot" class="w-2 h-2 rounded-full"></span><span id="network-text">Çevrimiçi</span></div>
+                <button onclick="lockApp()" class="p-1.5 rounded-lg bg-white/10 border border-white/15 text-xs">🔒</button>
             </div>
         </header>
 
         <main class="flex-1 overflow-y-auto pb-24 px-3 pt-3">
             <!-- SEKME 1: REHBER -->
             <section id="tab-rehber" class="space-y-3 fade-in">
-                <div id="update-banner" class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-2xl p-3.5 shadow-sm">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-start space-x-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-[10px] font-extrabold bg-amber-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wide">4 Genelge Birleşik</span>
-                                    <span id="banner-date" class="text-[10px] font-bold text-amber-800">03.12.2026</span>
-                                </div>
-                                <h3 id="banner-title" class="text-xs font-extrabold text-slate-900 mt-1">2024/12 → 2024/15 → 2026/7 → 2026/24</h3>
-                                <p id="banner-desc" class="text-[11px] text-slate-600 leading-snug mt-0.5">Faiz %29 → %18, teminatsız sınır 50B → 250B TL, 48/72 ay vade, SGM limitleri ve 3 → 4 taksit/cari ay ihlal sınırı.</p>
-                            </div>
-                        </div>
-                        <button onclick="dismissUpdateBanner()" title="Gizle" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
-                    </div>
-                    <div class="flex items-center gap-2 mt-3">
-                        <button onclick="openUpdateModal()" class="flex-1 py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm active:scale-[0.98] transition">İncele / Değişiklikleri Gör</button>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-sm">
+                <!-- GÜNCEL DEĞERLER ÖZET ÇUBUĞU -->
+                <div class="flex items-center justify-between bg-white px-3 py-2.5 rounded-xl border border-slate-200 shadow-sm">
                     <div class="flex items-center space-x-2 min-w-0">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                        <span id="current-rates-summary" class="text-[10px] font-semibold text-slate-600 truncate">Tecil: %18 Özel / %29 Genel • Sınır: 250B TL</span>
+                        <span id="current-rates-summary" class="text-[11px] font-bold text-slate-700 truncate">Faiz: %18 • Teminatsız: 10M TL • İhlal: 4</span>
                     </div>
-                    <button onclick="openUpdateModal()" class="text-[10px] font-bold text-[#1e3a8a] bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-100 shrink-0 transition">Güncelle / Ekle</button>
+                    <button onclick="openUpdateModal()" class="text-[10px] font-bold text-[#1e3a8a] bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 shrink-0">Güncelle / Ekle</button>
                 </div>
 
-                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/90">
-                    <label for="search-input" class="block text-[11px] font-bold text-[#1e3a8a] mb-2 uppercase tracking-wider">İşlem veya Mevzuat Ara</label>
-                    <div class="relative">
-                        <input type="text" id="search-input" placeholder="Örn: 48. madde, bozulma, 2026/7, 2026/24..." class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a8a] focus:bg-white transition" oninput="handleSearch(this.value)">
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">✕</button>
+                <!-- ARAMA -->
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
+                    <input type="text" id="search-input" placeholder="İşlem veya madde ara (ör. 48, tecil, haciz)..." oninput="handleSearch(this.value)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2.5">
+                        <button onclick="quickFilter('')" class="px-2.5 py-1 rounded-lg bg-[#1e3a8a] text-white text-[11px] font-semibold">Tümü</button>
+                        <button onclick="quickFilter('Tecil')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-100">Tecil</button>
+                        <button onclick="quickFilter('Ödeme Emri')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#1e3a8a] text-[11px] font-semibold border border-blue-100">Ödeme Emri</button>
+                        <button onclick="quickFilter('E-Haciz')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-semibold border border-red-100">E-Haciz</button>
+                        <button onclick="quickFilter('İtiraz')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-semibold border border-amber-100">İtiraz</button>
+                        <button onclick="quickFilter('Ortak')" class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-[11px] font-semibold border border-purple-100">Ortak</button>
                     </div>
-                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2.5 pt-0.5">
-                        <button onclick="quickFilter('')" class="filter-chip whitespace-nowrap px-2.5 py-1 rounded-lg bg-[#1e3a8a] text-white text-[11px] font-semibold">Tümü</button>
-                        <button onclick="quickFilter('Ödeme Emri')" class="filter-chip whitespace-nowrap px-2.5 py-1 rounded-lg bg-blue-50 text-[#1e3a8a] text-[11px] font-semibold border border-blue-100">Ödeme Emri</button>
-                        <button onclick="quickFilter('E-Haciz')" class="filter-chip whitespace-nowrap px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-semibold border border-red-100">E-Haciz</button>
-                        <button onclick="quickFilter('Tecil')" class="filter-chip whitespace-nowrap px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-100">Tecil</button>
-                        <button onclick="quickFilter('İtiraz')" class="filter-chip whitespace-nowrap px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-semibold border border-amber-100">İtiraz</button>
-                        <button onclick="quickFilter('Ortak/Temsilci')" class="filter-chip whitespace-nowrap px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-[11px] font-semibold border border-purple-100">Ortak/Temsilci</button>
-                    </div>
-                    <button onclick="openAIVerifyModal()" class="mt-3 w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#1e3a8a] to-[#1e40af] text-white text-xs font-bold flex items-center justify-center space-x-2 shadow-sm">
-                        <span>★ Güncel Mevzuat ile AI Doğrula</span>
-                    </button>
                 </div>
 
-                <div class="flex items-center justify-between px-1">
-                    <h2 id="list-heading" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">SGK İcra İşlemleri (11)</h2>
-                    <span class="text-[10px] text-[#1e3a8a] font-semibold">Detay için dokunun</span>
-                </div>
                 <div id="procedures-list" class="space-y-2.5"></div>
             </section>
 
             <!-- SEKME 2: TAKİP -->
-            <section id="tab-takip" class="hidden space-y-3.5 fade-in">
-                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-900 font-medium">
-                    <strong>Gizlilik Uyarısı:</strong> Borçlu adı, T.C. kimlik no veya unvan yazmayın. Sadece kısa kod (<strong>Dosya-12</strong>) kullanın.
-                </div>
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-                    <h2 class="text-xs font-extrabold text-[#1e3a8a] uppercase tracking-wider">Yeni Dosya / Süre Takibi Ekle</h2>
-                    <input type="text" id="rem-label" placeholder="Örn: Dosya-12, UETS-4, Tecil-2" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    <select id="rem-type" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium">
-                        <option value="Ödeme Emri (15 Gün)">Ödeme Emri (15 Gün)</option>
-                        <option value="Mal Bildirimi (7 Gün)">Mal Bildirimi (7 Gün)</option>
-                        <option value="UETS Tebligat (+5+15 Gün)">UETS Tebligat (+5+15 Gün)</option>
-                        <option value="Tecil 2026/24 İlk Taksit">Tecil 2026/24 İlk Taksit (01.02.2027)</option>
-                        <option value="Cari Ay Prim Kontrolü">Cari Ay Prim Kontrolü</option>
-                        <option value="E-Haciz Kontrol (7 Gün)">E-Haciz Kontrol (7 Gün)</option>
+            <section id="tab-takip" class="hidden space-y-3 fade-in">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+                    <h2 class="text-xs font-extrabold text-[#1e3a8a] uppercase">Yeni Dosya Takibi (KVKK: Sadece Kod)</h2>
+                    <input type="text" id="rem-label" placeholder="Örn: Dosya-12" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm">
+                    <select id="rem-type" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs">
+                        <option>Tecil 2026/24 İlk Taksit (01.02.2027)</option>
+                        <option>Ödeme Emri (15 Gün)</option>
+                        <option>Cari Ay Prim Kontrolü</option>
+                        <option>E-Haciz İtiraz (7 Gün)</option>
                     </select>
-                    <input type="date" id="rem-date" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                    <input type="date" id="rem-date" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm">
                     <button onclick="addReminder()" class="w-full py-2.5 bg-[#1e3a8a] text-white rounded-xl text-xs font-bold">Takibe Ekle</button>
                 </div>
-                <div id="reminders-list" class="space-y-2.5"></div>
+                <div id="reminders-list" class="space-y-2"></div>
             </section>
 
             <!-- SEKME 3: HESAPLA -->
-            <section id="tab-hesapla" class="hidden space-y-3.5 fade-in">
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-sm font-extrabold text-[#1e3a8a]">Tecil Faizi &amp; Teminat Hesaplayıcı</h2>
-                            <p class="text-[11px] text-slate-500">6183 m.48, 2026/7 &amp; 2026/24 uyumlu</p>
-                        </div>
-                        <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-lg">2026/24</span>
+            <section id="tab-hesapla" class="hidden space-y-3 fade-in">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-sm font-extrabold text-[#1e3a8a]">Tecil &amp; Teminat Hesaplayıcı</h2>
+                        <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">Güncel Oranlar</span>
                     </div>
-                    <input type="number" id="tecil-amount" value="500000" oninput="calculateTecil()" placeholder="Borç Tutarı (TL)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                    <input type="number" id="tecil-amount" value="12500000" oninput="calculateTecil()" placeholder="Borç Tutarı (TL)" class="w-full px-3 py-2.5 bg-slate-50 border rounded-xl text-sm font-bold">
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="number" id="tecil-months" value="48" min="1" max="72" oninput="calculateTecil()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
-                        <select id="tecil-city-type" onchange="calculateTecil()" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold">
-                            <option value="buyuk3">İst / Ank / İzm (18M)</option>
-                            <option value="digerBuyuk">Diğer Büyükşehir (15M)</option>
-                            <option value="il">Diğer İller (13M)</option>
+                        <input type="number" id="tecil-months" value="48" min="1" max="72" oninput="calculateTecil()" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm font-bold">
+                        <select id="tecil-city-type" onchange="calculateTecil()" class="w-full px-2 py-2 bg-slate-50 border rounded-xl text-xs font-semibold">
+                            <option value="buyuk3">İst/Ank/İzm (18M)</option>
+                            <option value="digerBuyuk">Büyükşehir (15M)</option>
+                            <option value="il">Diğer İl (13M)</option>
                         </select>
                     </div>
-                    <select id="tecil-rate-type" onchange="toggleCustomRateInput(); calculateTecil();" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold">
-                        <option value="ozel">SGK 2026/24 Özel — %18</option>
-                        <option value="genel">Genel Tecil — %29</option>
-                        <option value="custom">Özel Oran Gir</option>
-                    </select>
-                    <div id="custom-rate-wrap" class="hidden">
-                        <input type="number" step="0.1" id="tecil-custom-rate" value="18" oninput="calculateTecil()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
-                    </div>
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-xs">
-                        <div class="flex justify-between"><span class="text-slate-500">Aylık Tahmini Taksit:</span><span id="res-monthly" class="font-extrabold text-[#1e3a8a]">-</span></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Toplam Tahmini Faiz:</span><span id="res-interest" class="font-bold text-amber-700">-</span></div>
-                        <div class="flex justify-between pt-1.5 border-t border-slate-200 text-sm"><span class="font-bold">Toplam Ödenecek:</span><span id="res-total" class="font-extrabold text-[#1e3a8a]">-</span></div>
+                    <div class="bg-slate-50 border rounded-xl p-3 space-y-1.5 text-xs">
+                        <div class="flex justify-between"><span>Yıllık Tecil Faizi:</span><span id="res-rate" class="font-bold text-[#1e3a8a]">%18</span></div>
+                        <div class="flex justify-between"><span>Aylık Tahmini Taksit:</span><span id="res-monthly" class="font-extrabold text-[#1e3a8a]">-</span></div>
+                        <div class="flex justify-between"><span>Toplam Tahmini Faiz:</span><span id="res-interest" class="font-bold text-amber-700">-</span></div>
+                        <div class="flex justify-between pt-1.5 border-t text-sm font-bold"><span>Toplam:</span><span id="res-total" class="text-[#1e3a8a]">-</span></div>
                     </div>
                     <div id="res-collateral-box" class="rounded-xl p-3 border text-xs"></div>
                     <div id="res-authority-box" class="rounded-xl p-3 bg-blue-50 border border-blue-200 text-xs text-blue-900"></div>
                 </div>
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-                    <h2 class="text-sm font-extrabold text-[#1e3a8a]">Hızlı Gecikme Zammı Tahmini</h2>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="number" id="gz-amount" value="100000" oninput="calculateGZ()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
-                        <input type="number" id="gz-months" value="6" min="0" oninput="calculateGZ()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
-                    </div>
-                    <input type="number" step="0.1" id="gz-rate" value="4.5" oninput="calculateGZ()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex justify-between text-xs">
-                        <div><p class="text-amber-800 font-semibold">Tahmini GZ</p><p id="gz-fee-out" class="text-sm font-extrabold text-amber-900">-</p></div>
-                        <div class="text-right"><p class="text-slate-600 font-semibold">Toplam</p><p id="gz-total-out" class="text-sm font-extrabold text-[#1e3a8a]">-</p></div>
-                    </div>
-                </div>
             </section>
 
             <!-- SEKME 4: KONTROL -->
-            <section id="tab-kontrol" class="hidden space-y-3.5 fade-in">
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div><h2 class="text-sm font-extrabold text-[#1e3a8a]">İşlem Kontrol Listeleri</h2><p class="text-[11px] text-slate-500">İşaretleriniz bu cihazda saklanır</p></div>
-                        <button onclick="resetChecklists()" class="text-[11px] font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-lg border border-red-100">Sıfırla</button>
+            <section id="tab-kontrol" class="hidden space-y-3 fade-in">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-sm font-extrabold text-[#1e3a8a]">Güncel Kontrol Listeleri</h2>
+                        <button onclick="resetChecklists()" class="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-1 rounded">Sıfırla</button>
                     </div>
-                    <div id="checklists-container" class="space-y-4"></div>
+                    <div id="checklists-container" class="space-y-3"></div>
                 </div>
             </section>
 
             <!-- SEKME 5: SÖZLÜK -->
             <section id="tab-sozluk" class="hidden space-y-3 fade-in">
-                <div class="bg-[#1e3a8a] text-white rounded-2xl p-3.5 shadow-sm">
-                    <h2 class="text-sm font-bold">6183 &amp; 5510 İcra Sözlüğü</h2>
-                    <input type="text" id="glossary-search" oninput="renderGlossary(this.value)" placeholder="Terim ara..." class="w-full mt-2 px-3 py-2 rounded-xl text-xs text-slate-800 bg-white">
+                <div class="bg-[#1e3a8a] text-white rounded-2xl p-3.5">
+                    <h2 class="text-sm font-bold">İcra &amp; Tecil Sözlüğü</h2>
+                    <input type="text" oninput="renderGlossary(this.value)" placeholder="Terim ara..." class="w-full mt-2 px-3 py-2 rounded-xl text-xs text-slate-800">
                 </div>
-                <div id="glossary-list" class="space-y-2.5"></div>
+                <div id="glossary-list" class="space-y-2"></div>
             </section>
         </main>
 
         <!-- ALT NAVİGASYON -->
-        <nav class="bg-white border-t border-slate-200 fixed bottom-0 w-full max-w-md z-30 safe-bottom shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+        <nav class="bg-white border-t border-slate-200 fixed bottom-0 w-full max-w-md z-30 safe-bottom">
             <div class="grid grid-cols-5 h-16">
-                <button onclick="switchTab('rehber')" id="nav-rehber" class="nav-btn flex flex-col items-center justify-center text-[#1e3a8a] font-bold text-[10px]">Rehber</button>
-                <button onclick="switchTab('takip')" id="nav-takip" class="nav-btn flex flex-col items-center justify-center text-slate-400 text-[10px] relative">Takip<span id="nav-takip-badge" class="hidden absolute top-1.5 right-3 bg-red-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span></button>
-                <button onclick="switchTab('hesapla')" id="nav-hesapla" class="nav-btn flex flex-col items-center justify-center text-slate-400 text-[10px]">Hesapla</button>
-                <button onclick="switchTab('kontrol')" id="nav-kontrol" class="nav-btn flex flex-col items-center justify-center text-slate-400 text-[10px]">Kontrol</button>
-                <button onclick="switchTab('sozluk')" id="nav-sozluk" class="nav-btn flex flex-col items-center justify-center text-slate-400 text-[10px]">Sözlük</button>
+                <button onclick="switchTab('rehber')" id="nav-rehber" class="nav-btn text-[#1e3a8a] font-bold text-[10px]">Rehber</button>
+                <button onclick="switchTab('takip')" id="nav-takip" class="nav-btn text-slate-400 text-[10px] relative">Takip<span id="nav-takip-badge" class="hidden absolute top-2 right-3 bg-red-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span></button>
+                <button onclick="switchTab('hesapla')" id="nav-hesapla" class="nav-btn text-slate-400 text-[10px]">Hesapla</button>
+                <button onclick="switchTab('kontrol')" id="nav-kontrol" class="nav-btn text-slate-400 text-[10px]">Kontrol</button>
+                <button onclick="switchTab('sozluk')" id="nav-sozluk" class="nav-btn text-slate-400 text-[10px]">Sözlük</button>
             </div>
         </nav>
 
         <!-- DETAY MODALI -->
-        <div id="detail-modal" class="hidden fixed inset-0 z-50 flex justify-center bg-black/50 backdrop-blur-[2px]">
-            <div class="w-full max-w-md bg-[#f1f5f9] h-full flex flex-col modal-slide shadow-2xl">
-                <div class="bg-[#1e3a8a] text-white px-4 py-3 flex items-center justify-between shrink-0">
-                    <button onclick="closeDetailModal()" class="p-1.5 -ml-1.5 rounded-lg text-sm font-semibold">← Geri</button>
-                    <span id="modal-category-badge" class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">Kategori</span>
+        <div id="detail-modal" class="hidden fixed inset-0 z-50 flex justify-center bg-black/50">
+            <div class="w-full max-w-md bg-[#f1f5f9] h-full flex flex-col modal-slide">
+                <div class="bg-[#1e3a8a] text-white px-4 py-3 flex justify-between items-center">
+                    <button onclick="closeDetailModal()" class="text-sm font-semibold">← Geri</button>
+                    <span id="modal-category-badge" class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full">Kategori</span>
                 </div>
-                <div id="modal-body" class="flex-1 overflow-y-auto p-3.5 space-y-3.5 pb-10"></div>
+                <div id="modal-body" class="flex-1 overflow-y-auto p-3.5 space-y-3 pb-10"></div>
             </div>
         </div>
 
-        <!-- GÜNCELLEME MODALI -->
-        <div id="update-modal" class="hidden fixed inset-0 z-50 flex justify-center bg-black/50 backdrop-blur-[2px]">
-            <div class="w-full max-w-md bg-[#f1f5f9] h-full flex flex-col modal-slide shadow-2xl">
-                <div class="bg-[#1e3a8a] text-white px-4 py-3 flex items-center justify-between shrink-0">
-                    <h3 class="text-sm font-extrabold">Mevzuat Güncelleme Merkezi</h3>
-                    <button onclick="closeUpdateModal()" class="p-1 rounded-lg text-sm font-bold">✕</button>
+        <!-- GÜNCELLEME & SON DEĞİŞİKLİKLER MODALI -->
+        <div id="update-modal" class="hidden fixed inset-0 z-50 flex justify-center bg-black/50">
+            <div class="w-full max-w-md bg-[#f1f5f9] h-full flex flex-col modal-slide">
+                <div class="bg-[#1e3a8a] text-white px-4 py-3 flex justify-between items-center">
+                    <h3 class="text-sm font-extrabold">Güncelleme &amp; Son Değişiklikler</h3>
+                    <button onclick="closeUpdateModal()" class="text-sm font-bold">✕</button>
                 </div>
-                <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5 pb-10">
-                    <div id="live-updates-box" class="hidden bg-white rounded-2xl p-4 border border-blue-200 shadow-sm space-y-2">
-                        <div class="flex items-center justify-between">
+                <div class="flex-1 overflow-y-auto p-3.5 space-y-3 pb-10">
+                    <!-- Otomatik Tarama (updates.json) -->
+                    <div id="live-updates-box" class="hidden bg-white rounded-2xl p-4 border border-blue-200 space-y-2">
+                        <div class="flex justify-between items-center">
                             <span class="text-[10px] font-extrabold bg-blue-100 text-[#1e3a8a] px-2 py-0.5 rounded">Otomatik Tarama</span>
                             <span id="live-last-checked" class="text-[10px] text-slate-500 font-semibold"></span>
                         </div>
-                        <div id="live-updates-list" class="space-y-2 text-xs"></div>
+                        <div id="live-updates-list" class="space-y-1.5 text-xs"></div>
                     </div>
-                    <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm space-y-2 text-xs">
-                        <h4 class="text-sm font-extrabold text-[#1e3a8a]">4 Genelge (Neydi → Ne Oldu)</h4>
-                        <div class="flex justify-between p-2 rounded-lg bg-slate-50 border"><span>Tecil Faizi (2026/24)</span><span class="font-bold"><s class="text-red-500">%29</s> → <span class="text-emerald-700">%18</span></span></div>
-                        <div class="flex justify-between p-2 rounded-lg bg-slate-50 border"><span>Teminatsız Sınır (2026/7)</span><span class="font-bold"><s class="text-red-500">50B</s> → <span class="text-emerald-700">250.000 TL</span></span></div>
-                        <div class="flex justify-between p-2 rounded-lg bg-slate-50 border"><span>Rapor Sınırı (2024/15)</span><span class="font-bold"><s class="text-red-500">500B</s> → <span class="text-emerald-700">700.000 TL</span></span></div>
-                        <div class="flex justify-between p-2 rounded-lg bg-slate-50 border"><span>Vade (2026/24)</span><span class="font-bold"><s class="text-red-500">18/36</s> → <span class="text-emerald-700">48 / 72 Ay</span></span></div>
-                        <div class="flex justify-between p-2 rounded-lg bg-slate-50 border"><span>Taksit/Cari Ay (2026/7)</span><span class="font-bold"><s class="text-red-500">3</s> → <span class="text-emerald-700">4</span></span></div>
-                        <button onclick="applyDec2026Update()" class="w-full py-2.5 bg-emerald-600 text-white text-xs font-bold rounded-xl">Değişiklikleri Uygula</button>
+
+                    <!-- SADECE SON DEĞİŞİKLİK ÖZETİ -->
+                    <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-2 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span id="last-change-title" class="font-extrabold text-[#1e3a8a]">Son Değişiklik: SGK Genelgesi 2026/24</span>
+                            <span id="last-change-date" class="text-[10px] font-bold text-amber-700">03.12.2026</span>
+                        </div>
+                        <ul id="last-change-list" class="list-disc pl-4 space-y-1 text-slate-700"></ul>
+                    </div>
+
+                    <!-- İLERİDE YENİ GENELGE GELDİĞİNDE EKLEME FORMU -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+                        <h4 class="text-xs font-extrabold text-[#1e3a8a] uppercase">Yeni Genelge Değişikliği Ekle</h4>
+                        <p class="text-[11px] text-slate-500">Değerleri değiştirip kaydettiğinizde uygulama otomatik olarak sadece değişenleri yukarıdaki "Son Değişiklik" kutusuna yazar.</p>
+                        <input type="text" id="man-ref" placeholder="Genelge Adı (ör. SGK 2027/3)" class="w-full px-2.5 py-2 bg-slate-50 border rounded-lg text-xs font-semibold">
+                        <div class="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-600">
+                            <div><label>Tecil Faizi (%)</label><input type="number" step="0.1" id="man-faiz" class="w-full mt-0.5 px-2.5 py-2 bg-slate-50 border rounded-lg text-xs text-slate-800"></div>
+                            <div><label>Teminatsız Sınır (TL)</label><input type="number" id="man-teminatsiz" class="w-full mt-0.5 px-2.5 py-2 bg-slate-50 border rounded-lg text-xs text-slate-800"></div>
+                            <div><label>Taksit İhlal Sınırı</label><input type="number" id="man-ihlal" class="w-full mt-0.5 px-2.5 py-2 bg-slate-50 border rounded-lg text-xs text-slate-800"></div>
+                            <div><label>Azami Vade (Ay)</label><input type="number" id="man-vade" class="w-full mt-0.5 px-2.5 py-2 bg-slate-50 border rounded-lg text-xs text-slate-800"></div>
+                        </div>
+                        <button onclick="saveNewCircularUpdate()" class="w-full py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold">Kaydet ve Değişiklikleri Göster</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- AI DOĞRULAMA MODALI -->
-        <div id="ai-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
-            <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-3 border border-slate-200">
-                <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold text-[#1e3a8a]">Güncel Mevzuat Doğrulama</h3><button onclick="document.getElementById('ai-modal').classList.add('hidden')" class="font-bold">✕</button></div>
-                <div id="ai-modal-status" class="text-xs text-slate-700"></div>
-                <button onclick="document.getElementById('ai-modal').classList.add('hidden')" class="w-full py-2.5 bg-[#1e3a8a] text-white rounded-xl text-xs font-bold">Tamam</button>
-            </div>
-        </div>
-
-        <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg">İşlem tamam</div>
+        <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg">Tamam</div>
     </div>
 
     <script>
@@ -314,142 +231,156 @@
             const i = document.getElementById('icra-pin-input'), e = document.getElementById('icra-pin-error');
             if (i.value.trim() === LOCK_PIN) {
                 if (document.getElementById('icra-remember-me').checked) localStorage.setItem(LOCK_KEY, 'true');
-                document.getElementById('icra-lock-screen').classList.add('hidden');
-                e.classList.add('hidden'); i.value = ''; showToast("Giriş başarılı");
+                document.getElementById('icra-lock-screen').classList.add('hidden'); e.classList.add('hidden'); i.value = '';
             } else { e.classList.remove('hidden'); i.value = ''; i.focus(); }
         }
-        function lockApp() {
-            localStorage.removeItem(LOCK_KEY);
-            document.getElementById('icra-pin-error').classList.add('hidden');
-            document.getElementById('icra-pin-input').value = '';
-            document.getElementById('icra-lock-screen').classList.remove('hidden');
+        function lockApp() { localStorage.removeItem(LOCK_KEY); document.getElementById('icra-lock-screen').classList.remove('hidden'); }
+
+        // GÜNCEL VARSAYILAN DEĞERLER (2026/24 & 2026/15 & 2026/7 & 2024/15)
+        const DEFAULT_CONFIG = {
+            faiz: 18,
+            teminatsiz: 10000000,
+            ihlal: 4,
+            maxVade: 72,
+            sgmBuyuk3: 18000000,
+            sgmDigerBuyuk: 15000000,
+            sgmIl: 13000000,
+            raporSinir: 700000,
+            version: "2026.12.27.4",
+            lastRef: "SGK Genelgesi 2026/24",
+            lastDate: "03.12.2026",
+            lastChanges: [
+                "Yıllık tecil faizi %18 olarak belirlendi.",
+                "Azami vade likiditeye göre 48 / 72 ay (belgesiz 48 ay) oldu.",
+                "Son başvuru ve ilk taksit tarihi 31.01.2027 (01.02.2027) oldu.",
+                "SGM yetki limitleri 18M / 15M / 13M TL (üstü İl Müdürü) oldu.",
+                "2026 Aralık ve sonrası borçlar mevcut plana eklenmez."
+            ]
+        };
+
+        let cfg = JSON.parse(localStorage.getItem('icra_cfg_clean_v4') || 'null') || { ...DEFAULT_CONFIG };
+
+        function syncUI() {
+            document.getElementById('version-badge').textContent = 'v' + cfg.version;
+            const tStr = (cfg.teminatsiz / 1000000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + 'M';
+            document.getElementById('current-rates-summary').textContent = `Faiz: %${cfg.faiz} • Teminatsız: ${tStr} TL • İhlal: ${cfg.ihlal}`;
+            document.getElementById('last-change-title').textContent = `Son Değişiklik: ${cfg.lastRef}`;
+            document.getElementById('last-change-date').textContent = cfg.lastDate;
+            document.getElementById('last-change-list').innerHTML = cfg.lastChanges.map(c => `<li>${c}</li>`).join('');
+            document.getElementById('man-faiz').value = cfg.faiz;
+            document.getElementById('man-teminatsiz').value = cfg.teminatsiz;
+            document.getElementById('man-ihlal').value = cfg.ihlal;
+            document.getElementById('man-vade').value = cfg.maxVade;
+            calculateTecil();
+            renderProcedures(getProcedures());
         }
 
-        const DEFAULT_CONFIG = { tecilFaizOzel: 18, tecilFaizGenel: 29, teminatsizSinir: 250000, sgmLimitBuyuk3: 18000000, sgmLimitDigerBuyuk: 15000000, sgmLimitIl: 13000000, version: "2026.12.27.3" };
-        let appConfig = JSON.parse(localStorage.getItem('icra_mevzuat_config_v3') || 'null') || { ...DEFAULT_CONFIG };
-        function syncConfigToUI() {
-            document.getElementById('version-badge').textContent = 'v' + appConfig.version;
-            document.getElementById('current-rates-summary').textContent = `Tecil: %${appConfig.tecilFaizOzel} Özel / %${appConfig.tecilFaizGenel} Genel • Sınır: ${(appConfig.teminatsizSinir/1000).toLocaleString('tr-TR')}B TL`;
-            calculateTecil();
+        function saveNewCircularUpdate() {
+            const ref = document.getElementById('man-ref').value.trim() || 'Yeni Genelge';
+            const nFaiz = parseFloat(document.getElementById('man-faiz').value) || cfg.faiz;
+            const nTem = parseFloat(document.getElementById('man-teminatsiz').value) || cfg.teminatsiz;
+            const nIhlal = parseInt(document.getElementById('man-ihlal').value, 10) || cfg.ihlal;
+            const nVade = parseInt(document.getElementById('man-vade').value, 10) || cfg.maxVade;
+            const diffs = [];
+            if (nFaiz !== cfg.faiz) diffs.push(`Yıllık tecil faizi: %${cfg.faiz} → %${nFaiz}`);
+            if (nTem !== cfg.teminatsiz) diffs.push(`Teminatsız sınır: ${cfg.teminatsiz.toLocaleString('tr-TR')} TL → ${nTem.toLocaleString('tr-TR')} TL`);
+            if (nIhlal !== cfg.ihlal) diffs.push(`Taksit/cari ay ihlal sınırı: ${cfg.ihlal} → ${nIhlal}`);
+            if (nVade !== cfg.maxVade) diffs.push(`Azami vade: ${cfg.maxVade} ay → ${nVade} ay`);
+            if (diffs.length === 0) { showToast("Değişiklik yapılmadı"); return; }
+
+            cfg.faiz = nFaiz; cfg.teminatsiz = nTem; cfg.ihlal = nIhlal; cfg.maxVade = nVade;
+            cfg.lastRef = ref;
+            cfg.lastDate = new Date().toLocaleDateString('tr-TR');
+            cfg.lastChanges = diffs;
+            cfg.version = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+            localStorage.setItem('icra_cfg_clean_v4', JSON.stringify(cfg));
+            syncUI();
+            showToast("Yeni değişiklikler kaydedildi!");
         }
+
+        function getProcedures() {
+            return [
+                {
+                    id: 0, title: "Tecil ve Taksitlendirme (Güncel Esaslar)", category: "Tecil", law: "6183 m.48 • 2026/24 • 2026/15 • 2026/7",
+                    summary: `Yıllık %${cfg.faiz} faiz, ${cfg.teminatsiz.toLocaleString('tr-TR')} TL teminatsız sınır, azami ${cfg.maxVade} ay vade, ${cfg.ihlal} taksit/cari ay ihlal sınırı.`,
+                    details: [
+                        `<strong>Yıllık Tecil Faizi:</strong> %${cfg.faiz} (2026/24 — 03.12.2026 sonrası).`,
+                        `<strong>Teminatsız Tecil Sınırı:</strong> ${cfg.teminatsiz.toLocaleString('tr-TR')} TL (aşan kısmın %50'si teminat — 2026/15).`,
+                        `<strong>Azami Vade:</strong> Likidite &gt;0,50 ise 48 ay, ≤0,50 ise ${cfg.maxVade} ay. Belgesiz 48 eşit taksit (48 ay üzeri kademeli tecil uygulanmaz).`,
+                        `<strong>Son Başvuru / İlk Taksit:</strong> 31.01.2027 (tatil nedeniyle 01.02.2027 — 2026/24).`,
+                        `<strong>SGM Yetki Limitleri:</strong> İst/Ank/İzm 18M TL, Büyükşehir 15M TL, Diğer 13M TL (üstü İl Müdürü; Merkeze gitmez).`,
+                        `<strong>Taksit &amp; Cari Ay İhlali:</strong> Toplam <strong>${cfg.ihlal} taksit</strong> veya yılda <strong>${cfg.ihlal} cari ay</strong> ödenmezse tecil bozulur (2026/7).`,
+                        `<strong>Bozulan Tecil Hakkı:</strong> Son 3 yılda 3 kez tecili bozulanın yeni talebi borç ödenene kadar kabul edilmez (ödenenler sayılmaz).`,
+                        `<strong>Çok Zor Durum Raporu:</strong> 700.000 TL (2024/15; 2026/24 kapsamında belgesiz 48 aya kadar tecil yapılabilir).`
+                    ]
+                },
+                { id: 1, title: "Ödeme Emri Düzenleme ve Tebliği", category: "Ödeme Emri", law: "6183 m.55 & 2024/15", summary: "15 gün ödeme/mal bildirimi süresi. Ölüm hâlinde İPC tahsilinden vazgeçilir.", details: ["UETS evrakı 5. gün sonunda tebliğ sayılır.", "15 gün içinde ödeme/itiraz/mal bildirimi yoksa kesinleşir.", "Ölüm hâlinde İPC tahsilinden vazgeçilir (2024/15)."] },
+                { id: 2, title: "E-Haciz & Haczedilemeyen Mallar", category: "E-Haciz", law: "6183 m.79 & 2024/15", summary: "Banka/3. şahıs haczi ve haczedilemezlik istisnaları.", details: ["Banka ve 3. şahıslar 7 gün içinde itiraz edebilir.", "Spor federasyonlarının malları ve er/erbaş harçlıkları haczedilemez (2024/15)."] },
+                { id: 3, title: "Ödeme Emrine İtiraz ve Dava", category: "İtiraz", law: "6183 m.58", summary: "15 günlük sürede açılan davalar ve %10 haksız çıkma zammı.", details: ["YD kararı olmadıkça takip durmaz."] },
+                { id: 4, title: "Ortak & Kanuni Temsilci Sorumluluğu", category: "Ortak", law: "6183 m.35 & mük. 35", summary: "Limited şirket ortakları ve yöneticilerin şahsi takibi.", details: ["Önce şirket tüzel kişiliğinden tahsil imkânsızlığı belgelenir."] },
+                { id: 5, title: "Zamanaşımı ve Terkin", category: "İtiraz", law: "6183 m.102", summary: "5 yıllık tahsil zamanaşımı.", details: ["Ödeme, haciz ve tecil zamanaşımını keser."] }
+            ];
+        }
+
+        function renderProcedures(list) {
+            document.getElementById('procedures-list').innerHTML = list.map(i => `
+                <div onclick="openDetailModal(${i.id})" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm cursor-pointer active:scale-[0.99]">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-[#1e3a8a]">${i.law}</span>
+                    <h3 class="text-sm font-bold text-[#1e3a8a] mt-1">${i.title}</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${i.summary}</p>
+                </div>`).join('');
+        }
+        function handleSearch(v) { const q = v.trim().toLowerCase(); renderProcedures(getProcedures().filter(i => !q || i.title.toLowerCase().includes(q) || i.summary.toLowerCase().includes(q) || i.law.toLowerCase().includes(q))); }
+        function quickFilter(t) { document.getElementById('search-input').value = t; handleSearch(t); }
+        function openDetailModal(id) {
+            const i = getProcedures().find(x => x.id === id); if (!i) return;
+            document.getElementById('modal-category-badge').textContent = i.category;
+            document.getElementById('modal-body').innerHTML = `<div class="bg-white rounded-2xl p-4 border"><span class="text-[10px] font-bold text-[#1e3a8a] bg-blue-50 px-2 py-0.5 rounded">${i.law}</span><h2 class="text-base font-extrabold text-[#1e3a8a] mt-2">${i.title}</h2></div><div class="bg-white rounded-2xl p-4 border space-y-2 text-xs text-slate-700">${i.details.map(d => `<p>• ${d}</p>`).join('')}</div>`;
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+        function closeDetailModal() { document.getElementById('detail-modal').classList.add('hidden'); }
         function openUpdateModal() { document.getElementById('update-modal').classList.remove('hidden'); }
         function closeUpdateModal() { document.getElementById('update-modal').classList.add('hidden'); }
-        function dismissUpdateBanner() { document.getElementById('update-banner').classList.add('hidden'); }
-        function applyDec2026Update() { appConfig = { ...DEFAULT_CONFIG }; localStorage.setItem('icra_mevzuat_config_v3', JSON.stringify(appConfig)); syncConfigToUI(); closeUpdateModal(); dismissUpdateBanner(); showToast("4 genelge uygulandı"); }
 
-        async function fetchUpdatesJson() {
-            try {
-                const res = await fetch('./updates.json', { cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                if (data.lastChecked) document.getElementById('live-last-checked').textContent = `Son kontrol: ${data.lastChecked}`;
-                if (Array.isArray(data.updates) && data.updates.length > 0) {
-                    document.getElementById('live-updates-box').classList.remove('hidden');
-                    document.getElementById('live-updates-list').innerHTML = data.updates.slice(0,5).map(u => `<div class="p-2 rounded-xl bg-blue-50 border border-blue-100"><div class="flex justify-between text-[10px] font-bold text-[#1e3a8a]"><span>${u.source||''}</span><span>${u.date||''}</span></div><p class="font-bold">${u.title||''}</p></div>`).join('');
-                }
-            } catch (_) {}
+        function formatTL(n) { return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL'; }
+        function calculateTecil() {
+            const debt = Math.max(0, parseFloat(document.getElementById('tecil-amount').value) || 0);
+            const months = Math.max(1, parseInt(document.getElementById('tecil-months').value, 10) || 1);
+            const ct = document.getElementById('tecil-city-type').value;
+            const interest = debt * (cfg.faiz / 100) * ((months + 1) / 24), total = debt + interest;
+            document.getElementById('res-rate').textContent = `%${cfg.faiz}`;
+            document.getElementById('res-monthly').textContent = formatTL(total / months);
+            document.getElementById('res-interest').textContent = formatTL(interest);
+            document.getElementById('res-total').textContent = formatTL(total);
+            const col = document.getElementById('res-collateral-box');
+            col.className = debt <= cfg.teminatsiz ? "rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-xs text-emerald-900" : "rounded-xl p-3 border bg-amber-50 border-amber-200 text-xs text-amber-900";
+            col.innerHTML = debt <= cfg.teminatsiz ? `<b>✓ Teminatsız Tecil</b> (≤ ${cfg.teminatsiz.toLocaleString('tr-TR')} TL)` : `<b>⚠ Teminat Gerekli:</b> ${formatTL((debt - cfg.teminatsiz) / 2)}`;
+            const sgm = ct === 'digerBuyuk' ? cfg.sgmDigerBuyuk : ct === 'il' ? cfg.sgmIl : cfg.sgmBuyuk3;
+            document.getElementById('res-authority-box').innerHTML = `<b>Yetkili Makam:</b> ${debt <= sgm ? 'SGM Müdürü' : 'İl Müdürü (Merkeze gitmez)'} (Sınır: ${formatTL(sgm)})`;
         }
-
-        function updateNetworkStatus() {
-            const b = document.getElementById('network-badge'), d = document.getElementById('network-dot'), t = document.getElementById('network-text');
-            if (navigator.onLine) { b.className="flex items-center space-x-1.5 px-2 py-1 rounded-full text-[10px] font-bold border bg-emerald-500/20 border-emerald-400/40 text-emerald-100"; d.className="w-2 h-2 rounded-full bg-emerald-400"; t.textContent="Çevrimiçi"; }
-            else { b.className="flex items-center space-x-1.5 px-2 py-1 rounded-full text-[10px] font-bold border bg-amber-500/25 border-amber-400/50 text-amber-100"; d.className="w-2 h-2 rounded-full bg-amber-400"; t.textContent="Çevrimdışı"; }
-        }
-        window.addEventListener('online', updateNetworkStatus); window.addEventListener('offline', updateNetworkStatus);
-
-        const bozulmaSartlari = [
-            "<strong>1. Aylık Taksit (m.17.8.1):</strong> Toplam <strong>4 taksit</strong> ödenmezse bozulur; en fazla <strong>3 taksit</strong> son taksite kadar ödenmezse bozulur.<div class='mt-1 p-1.5 rounded bg-white border border-red-200 text-[11px]'><strong>Neydi → Ne Oldu:</strong> 2024/12'de <em>3/2 taksit</em> → <strong>2026/7</strong> ile <strong>4/3 taksit</strong> oldu.</div>",
-            "<strong>2. Cari Ay Primi (m.17.8.2.2):</strong> Yılda <strong>4 cari ay</strong> ödenmezse bozulur; en fazla <strong>3 cari ay</strong> ertesi yıl sonuna kadar ödenmezse bozulur (İPC'de yok).<div class='mt-1 p-1.5 rounded bg-white border border-red-200 text-[11px]'><strong>Neydi → Ne Oldu:</strong> 2024/12'de <em>3/2 cari ay</em> → <strong>2026/7</strong> ile <strong>4/3 cari ay</strong> oldu.</div>",
-            "<strong>3. İlk Taksit (m.17.4 & 2026/24):</strong> <strong>%10 şartı kalktı</strong>; belirlenen ilk taksit defaten ödenir (2026/24 son gün: <strong>01.02.2027</strong>).",
-            "<strong>4. Bozulan Tecil Hakkı (m.17.5.3):</strong> Son 3 takvim yılında <strong>3 kez</strong> tecili bozulanın yeni talebi borç ödeninceye kadar kabul edilmez.<div class='mt-1 p-1.5 rounded bg-white border border-amber-200 text-[11px]'><strong>Neydi → Ne Oldu:</strong> 2024/12 (<em>3</em>) → 2024/15 (<em>2</em>) → <strong>2026/7</strong> ile tekrar <strong>3 kez</strong>.</div>"
-        ];
-        const cariEklemeSartlari = [
-            "<strong>31.01.2027 Öncesi Vadesi Geçmişler (2026/24 m.1/7):</strong> Yazılı talep ve ödenmemiş taksit olmaması şartıyla mevcut plana eklenir.",
-            "<strong>2026 Aralık ve Sonrası Borçları:</strong> Mevcut 2026/24 planına <strong>eklenmez</strong>; ayrıca tecil talep edilebilir.",
-            "<strong>Teminat Kontrolü (2026/7):</strong> Toplam borçta <strong>250.000 TL</strong> üzeri için <strong>%50 teminat</strong> aranır."
-        ];
-        const proceduresDB = [
-            { id: 0, isNew: true, title: "6183 s.K. md. 48 & SGK 2026/24 — Tecil ve Taksitlendirme", category: "Tecil", law: "2024/12 • 2024/15 • 2026/7 • 2026/24", summary: "4 Genelge Birleşik: %18 özel faiz, 48/72 ay vade, 250.000 TL teminatsız sınır, 700.000 TL rapor sınırı, SGM limitleri ve 3→4 taksit/cari ay ihlal sınırı.", keywords: ["48","tecil","2026/24","2026/7","2024/15","2024/12","faiz","teminat","bozulma","cari"], details: [
-                "<strong>Tecil Faizi (2026/24):</strong> Yıllık <strong>%18</strong>.<div class='mt-1 p-1.5 rounded bg-blue-50 border border-blue-200 text-[11px]'><strong>Neydi → Ne Oldu:</strong> <em>%29</em> → <strong>%18</strong> (03.12.2026 sonrası).</div>",
-                "<strong>Vade (2026/24):</strong> Likidite &gt;0,50 ise <strong>48 ay</strong>, ≤0,50 ise <strong>72 ay</strong> (belgesiz 48 ay).<div class='mt-1 p-1.5 rounded bg-blue-50 border border-blue-200 text-[11px]'><strong>Neydi → Ne Oldu:</strong> <em>18/36 ay</em> → <strong>48/72 ay</strong>.</div>",
-                "<strong>Teminatsız Sınır (2026/7):</strong> <strong>250.000 TL</strong> (aşan kısmın %50'si teminat).<div class='mt-1 p-1.5 rounded bg-emerald-50 border border-emerald-200 text-[11px]'><strong>Neydi → Ne Oldu:</strong> <em>50.000 TL</em> → <strong>250.000 TL</strong>.</div>",
-                "<strong>Rapor Sınırı (2024/15):</strong> <strong>700.000 TL</strong> üzeri için SMMM/YMM raporu.<div class='mt-1 p-1.5 rounded bg-amber-50 border border-amber-200 text-[11px]'><strong>Neydi → Ne Oldu:</strong> <em>500.000 TL</em> → <strong>700.000 TL</strong>.</div>",
-                "<strong>SGM Limitleri (2026/24):</strong> İst/Ank/İzm <strong>18M</strong>, Büyükşehir <strong>15M</strong>, Diğer <strong>13M TL</strong> (üstü İl Müdürü)."
-            ], extraSection: { title: "Taksidin Bozulma Şartları (2024/12 & 2026/7)", items: bozulmaSartlari }, amendSection: { title: "Devam Eden Taksitlere Borç Ekleme (2026/24)", items: cariEklemeSartlari } },
-            { id: 1, title: "Ödeme Emri Düzenleme ve Tebliği", category: "Ödeme Emri", law: "6183 s.K. md. 55", summary: "15 gün içinde ödeme veya mal bildirimi ihtarı. (2024/15: Ölüm hâlinde İPC tahsilinden vazgeçilir.)", keywords: ["odeme","emri","55","uets"], details: ["UETS evrakı 5. gün sonunda tebliğ sayılır.", "15 gün içinde ödeme/itiraz/mal bildirimi yoksa kesinleşir.", "<strong>Ölüm Hâlinde İPC (2024/15):</strong> Tahsilinden vazgeçilir."] },
-            { id: 2, title: "E-Haciz & Haczedilemeyen Mallar", category: "E-Haciz", law: "6183 s.K. md. 79 & 2024/15", summary: "Banka/3. şahıs haczi ve 2024/15 ile eklenen haczedilemezlik bentleri.", keywords: ["e-haciz","banka","79"], details: ["7 gün içinde itiraz edilebilir.", "<strong>2024/15 Eklemeleri:</strong> Spor federasyonları malları (bent 42) ve er/erbaş harçlıkları (bent 43) haczedilemez."] },
-            { id: 3, title: "Ödeme Emrine İtiraz ve Dava", category: "İtiraz", law: "6183 s.K. md. 58", summary: "15 günlük hak düşürücü sürede açılan davalar ve %10 haksız çıkma zammı.", keywords: ["itiraz","dava","58"], details: ["YD kararı yoksa takip durmaz."] },
-            { id: 4, title: "Mal Bildirimi", category: "Ödeme Emri", law: "6183 s.K. md. 59-60", summary: "Beyan edilmezse hapsen tazyik süreci.", keywords: ["mal","bildirim"], details: ["15 günde verilmezse md. 60 uygulanır."] },
-            { id: 5, title: "Araç ve Gayrimenkul Haczi", category: "E-Haciz", law: "6183 s.K. md. 62", summary: "EGM/TAKBİS şerhi ve satış süreçleri.", keywords: ["arac","tapu"], details: ["Kıymet takdiri sonrası açık artırma uygulanır."] },
-            { id: 6, title: "Ortak & Kanuni Temsilci Sorumluluğu", category: "Ortak/Temsilci", law: "6183 s.K. md. 35 & mük. 35", summary: "Limited şirket ortakları ve yöneticilerin sorumluluğu.", keywords: ["ortak","temsilci","35"], details: ["Önce şirket tüzel kişiliğinden tahsil imkânsızlığı belgelenir."] },
-            { id: 7, title: "Zamanaşımı ve Terkin", category: "İtiraz", law: "6183 s.K. md. 102", summary: "5 yıllık tahsil zamanaşımı.", keywords: ["zamanasimi","102"], details: ["Ödeme, haciz ve tecil zamanaşımını keser."] }
-        ];
-        const glossaryDB = [
-            { term: "Tecil", desc: "6183 md. 48 kapsamında taksitlendirme (2026/24 özel faiz %18)." },
-            { term: "Muacceliyet", desc: "Tecilin bozulması halinde kalan borcun tek seferde ödenir hale gelmesi." },
-            { term: "Teminat", desc: "2026/7 ile 250.000 TL üzerindeki borçlarda aşan kısmın %50'si." },
-            { term: "Cari Ay Primi", desc: "Peşinat sonrası doğan ve süresinde ödenmesi gereken primler." }
-        ];
-        const checklistsData = [
-            { group: "Taksit Bozulma Kontrolü (2026/7)", highlight: true, items: ["Toplam 4 taksit ödenmedi mi? (Eskiden 3)", "Yılda 4 cari ay ödenmedi mi? (Eskiden 3)", "İlk taksit 01.02.2027'ye kadar ödendi mi?"] },
-            { group: "Cari Dönem Ekleme (2026/24)", theme: "blue", items: ["Borç 31.01.2027 öncesi vadesi geçmiş mi?", "250.000 TL üstü %50 teminat hesaplandı mı?"] }
-        ];
-        let checkedMap = JSON.parse(localStorage.getItem('icra_checklists_v27_3') || '{}'), reminders = JSON.parse(localStorage.getItem('icra_reminders_v27_3') || '[]');
-
-        document.addEventListener('DOMContentLoaded', () => {
-            initLockScreen(); updateNetworkStatus();
-            document.getElementById('rem-date').value = new Date().toISOString().split('T')[0];
-            syncConfigToUI(); fetchUpdatesJson(); renderProcedures(proceduresDB); renderReminders(); renderChecklists(); renderGlossary(''); calculateGZ();
-        });
 
         function switchTab(tab) {
             ['rehber','takip','hesapla','kontrol','sozluk'].forEach(t => { document.getElementById('tab-'+t).classList.add('hidden'); const b=document.getElementById('nav-'+t); b.classList.remove('text-[#1e3a8a]','font-bold'); b.classList.add('text-slate-400'); });
             document.getElementById('tab-'+tab).classList.remove('hidden'); const a=document.getElementById('nav-'+tab); a.classList.add('text-[#1e3a8a]','font-bold'); a.classList.remove('text-slate-400');
         }
-        function renderProcedures(list) {
-            document.getElementById('list-heading').textContent = `SGK İcra İşlemleri (${list.length})`;
-            document.getElementById('procedures-list').innerHTML = list.map(item => `<div onclick="openDetailModal(${item.id})" class="bg-white rounded-2xl p-3.5 border ${item.isNew?'border-emerald-300 ring-1 ring-emerald-100':'border-slate-200'} shadow-sm cursor-pointer"><div class="flex justify-between gap-2"><div><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${item.law}</span><h3 class="text-sm font-bold text-[#1e3a8a] mt-1">${item.title}</h3><p class="text-[11px] text-slate-500 mt-0.5">${item.summary}</p></div><span class="text-slate-300 font-bold text-lg">›</span></div></div>`).join('');
-        }
-        function handleSearch(v) { const q=v.trim().toLowerCase(); document.getElementById('clear-search-btn').classList.toggle('hidden',!q); renderProcedures(!q?proceduresDB:proceduresDB.filter(i=>i.title.toLowerCase().includes(q)||i.summary.toLowerCase().includes(q)||i.law.toLowerCase().includes(q)||i.keywords.some(k=>k.includes(q)))); }
-        function quickFilter(t) { document.getElementById('search-input').value=t; handleSearch(t); }
-        function clearSearch() { quickFilter(''); }
-        function openDetailModal(id) {
-            const item = proceduresDB.find(x=>x.id===id); if(!item) return;
-            document.getElementById('modal-category-badge').textContent=item.category;
-            let eHtml = item.extraSection ? `<div class="bg-red-50/70 rounded-2xl p-4 border border-red-200 space-y-2"><h3 class="text-xs font-extrabold text-red-900">${item.extraSection.title}</h3><ul class="space-y-2 text-xs text-slate-800">${item.extraSection.items.map(d=>`<li>${d}</li>`).join('')}</ul></div>` : '';
-            let aHtml = item.amendSection ? `<div class="bg-blue-50/80 rounded-2xl p-4 border border-blue-200 space-y-2"><h3 class="text-xs font-extrabold text-[#1e3a8a]">${item.amendSection.title}</h3><ul class="space-y-2 text-xs text-slate-800">${item.amendSection.items.map(d=>`<li>${d}</li>`).join('')}</ul></div>` : '';
-            document.getElementById('modal-body').innerHTML = `<div class="bg-white rounded-2xl p-4 border"><span class="text-[10px] font-bold text-[#1e3a8a] bg-blue-50 px-2 py-0.5 rounded">${item.law}</span><h2 class="text-base font-extrabold text-[#1e3a8a] mt-2">${item.title}</h2><p class="text-xs text-slate-600 mt-1">${item.summary}</p></div><div class="bg-white rounded-2xl p-4 border space-y-2"><h3 class="text-[11px] font-bold text-slate-500 uppercase">Uygulama Esasları</h3><ul class="space-y-2 text-xs text-slate-700">${item.details.map(d=>`<li>• ${d}</li>`).join('')}</ul></div>${eHtml}${aHtml}`;
-            document.getElementById('detail-modal').classList.remove('hidden');
-        }
-        function closeDetailModal() { document.getElementById('detail-modal').classList.add('hidden'); }
-        function openAIVerifyModal() { document.getElementById('ai-modal-status').innerHTML = navigator.onLine ? `<p class="font-semibold text-emerald-700">● Çevrimiçi — v${appConfig.version} (4 genelge aktif)</p>` : `<p class="font-semibold text-amber-700">● Çevrimdışı mod aktif</p>`; document.getElementById('ai-modal').classList.remove('hidden'); }
-        function formatTL(n) { return n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL'; }
-        function toggleCustomRateInput() { document.getElementById('custom-rate-wrap').classList.toggle('hidden', document.getElementById('tecil-rate-type').value!=='custom'); }
-        function calculateTecil() {
-            const debt=Math.max(0,parseFloat(document.getElementById('tecil-amount').value)||0), months=Math.max(1,parseInt(document.getElementById('tecil-months').value,10)||1), rt=document.getElementById('tecil-rate-type').value, ct=document.getElementById('tecil-city-type').value;
-            let rate = rt==='genel'?appConfig.tecilFaizGenel:rt==='custom'?(parseFloat(document.getElementById('tecil-custom-rate').value)||0):appConfig.tecilFaizOzel;
-            const interest=debt*(rate/100)*((months+1)/24), total=debt+interest;
-            document.getElementById('res-monthly').textContent=formatTL(total/months); document.getElementById('res-interest').textContent=formatTL(interest); document.getElementById('res-total').textContent=formatTL(total);
-            const col=document.getElementById('res-collateral-box'), lim=appConfig.teminatsizSinir;
-            col.className = debt<=lim ? "rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-xs text-emerald-900" : "rounded-xl p-3 border bg-amber-50 border-amber-200 text-xs text-amber-900";
-            col.innerHTML = debt<=lim ? `<b>✓ Teminatsız Tecil</b> (≤ ${lim.toLocaleString('tr-TR')} TL)` : `<b>⚠ Teminat Gerekli:</b> ${formatTL((debt-lim)/2)} (250B TL üstü %50)`;
-            let sgm = ct==='digerBuyuk'?appConfig.sgmLimitDigerBuyuk:ct==='il'?appConfig.sgmLimitIl:appConfig.sgmLimitBuyuk3;
-            document.getElementById('res-authority-box').innerHTML = `<b>Yetkili Makam:</b> ${debt<=sgm?'SGM Müdürü':'İl Müdürü (Merkeze gitmez)'} (Sınır: ${formatTL(sgm)})`;
-        }
-        function calculateGZ() { const a=Math.max(0,parseFloat(document.getElementById('gz-amount').value)||0), m=Math.max(0,parseFloat(document.getElementById('gz-months').value)||0), r=Math.max(0,parseFloat(document.getElementById('gz-rate').value)||0), f=a*(r/100)*m; document.getElementById('gz-fee-out').textContent=formatTL(f); document.getElementById('gz-total-out').textContent=formatTL(a+f); }
-        function addReminder() { const l=document.getElementById('rem-label').value.trim(), t=document.getElementById('rem-type').value, d=document.getElementById('rem-date').value; if(!l||!d) return; reminders.unshift({id:Date.now(),label:l,type:t,date:d,done:false}); localStorage.setItem('icra_reminders_v27_3',JSON.stringify(reminders)); document.getElementById('rem-label').value=''; renderReminders(); showToast("Takibe eklendi"); }
-        function toggleReminder(id) { const r=reminders.find(x=>x.id===id); if(r) r.done=!r.done; localStorage.setItem('icra_reminders_v27_3',JSON.stringify(reminders)); renderReminders(); }
-        function deleteReminder(id) { reminders=reminders.filter(x=>x.id!==id); localStorage.setItem('icra_reminders_v27_3',JSON.stringify(reminders)); renderReminders(); }
-        function renderReminders() {
-            const c=reminders.filter(r=>!r.done).length, b=document.getElementById('nav-takip-badge'); b.textContent=c; b.classList.toggle('hidden',c===0);
-            document.getElementById('reminders-list').innerHTML = reminders.length ? reminders.map(r=>`<div class="bg-white rounded-2xl p-3 border flex justify-between items-center text-xs"><div><b class="text-[#1e3a8a] ${r.done?'line-through':''}">${r.label}</b><p class="text-[11px] text-slate-500">${r.type} • ${r.date}</p></div><div class="flex gap-1"><button onclick="toggleReminder(${r.id})" class="px-2 py-1 rounded bg-blue-50 text-[#1e3a8a] font-bold">${r.done?'Aç':'Bitti'}</button><button onclick="deleteReminder(${r.id})" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold">Sil</button></div></div>`).join('') : `<div class="bg-white rounded-2xl p-5 text-center border text-xs text-slate-500">Kayıt yok.</div>`;
-        }
+        let reminders = JSON.parse(localStorage.getItem('icra_rem_v4') || '[]'), checkedMap = JSON.parse(localStorage.getItem('icra_chk_v4') || '{}');
+        function addReminder() { const l=document.getElementById('rem-label').value.trim(), t=document.getElementById('rem-type').value, d=document.getElementById('rem-date').value; if(!l||!d) return; reminders.unshift({id:Date.now(),label:l,type:t,date:d,done:false}); localStorage.setItem('icra_rem_v4',JSON.stringify(reminders)); document.getElementById('rem-label').value=''; renderReminders(); }
+        function renderReminders() { const c=reminders.filter(r=>!r.done).length, b=document.getElementById('nav-takip-badge'); b.textContent=c; b.classList.toggle('hidden',c===0); document.getElementById('reminders-list').innerHTML = reminders.map(r=>`<div class="bg-white rounded-xl p-3 border flex justify-between text-xs"><div><b>${r.label}</b><p class="text-[11px] text-slate-500">${r.type} • ${r.date}</p></div><button onclick="reminders=reminders.filter(x=>x.id!==${r.id});localStorage.setItem('icra_rem_v4',JSON.stringify(reminders));renderReminders();" class="text-red-600 font-bold">Sil</button></div>`).join(''); }
         function renderChecklists() {
-            document.getElementById('checklists-container').innerHTML = checklistsData.map((g,gi)=>`<div class="space-y-1.5 p-3 rounded-2xl ${g.highlight?'bg-red-50/60 border border-red-200':'bg-blue-50/60 border border-blue-200'}"><h3 class="text-xs font-extrabold">${g.group}</h3>${g.items.map((it,ii)=>{const k=gi+'-'+ii; return `<label class="flex items-start space-x-2 p-2 rounded-xl bg-white border cursor-pointer text-xs"><input type="checkbox" class="custom-checkbox hidden" ${checkedMap[k]?'checked':''} onchange="checkedMap['${k}']=this.checked;localStorage.setItem('icra_checklists_v27_3',JSON.stringify(checkedMap));"><div class="w-4 h-4 rounded border-2 border-slate-300 shrink-0 mt-0.5 flex items-center justify-center"><svg class="w-3 h-3 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><span>${it}</span></label>`;}).join('')}</div>`).join('');
+            const list = ["İlk taksit 01.02.2027'ye kadar ödendi mi?", `Tecil boyunca ${cfg.ihlal} taksit / yılda ${cfg.ihlal} cari ay sınırı aşılmadı mı?`, `Toplam borç ${cfg.teminatsiz.toLocaleString('tr-TR')} TL üstüyse %50 teminat alındı mı?`, "2026 Aralık ve sonrası borçlar mevcut plana eklenmedi mi?"];
+            document.getElementById('checklists-container').innerHTML = list.map((it,i)=>`<label class="flex items-start space-x-2 p-2.5 rounded-xl bg-slate-50 border text-xs cursor-pointer"><input type="checkbox" class="custom-checkbox hidden" ${checkedMap[i]?'checked':''} onchange="checkedMap[${i}]=this.checked;localStorage.setItem('icra_chk_v4',JSON.stringify(checkedMap));"><div class="w-4 h-4 rounded border-2 border-slate-300 shrink-0 mt-0.5 flex items-center justify-center"><svg class="w-3 h-3 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><span>${it}</span></label>`).join('');
         }
-        function resetChecklists() { checkedMap={}; localStorage.setItem('icra_checklists_v27_3','{}'); renderChecklists(); }
-        function renderGlossary(q) { q=q.trim().toLowerCase(); document.getElementById('glossary-list').innerHTML = glossaryDB.filter(g=>!q||g.term.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q)).map(g=>`<div class="bg-white rounded-2xl p-3.5 border shadow-sm"><h3 class="text-sm font-bold text-[#1e3a8a]">${g.term}</h3><p class="text-xs text-slate-600 mt-1">${g.desc}</p></div>`).join(''); }
+        function resetChecklists() { checkedMap={}; localStorage.setItem('icra_chk_v4','{}'); renderChecklists(); }
+        function renderGlossary(q='') { const g=[{t:"Tecil",d:`6183 m.48 kapsamında taksitlendirme (Güncel faiz: %${cfg.faiz}).`},{t:"Teminat",d:`${cfg.teminatsiz.toLocaleString('tr-TR')} TL üzerindeki tecillerde aşan kısmın %50'si.`},{t:"Muacceliyet",d:"Tecil bozulduğunda kalan borcun tek seferde ödenir hale gelmesi."}]; q=q.toLowerCase(); document.getElementById('glossary-list').innerHTML=g.filter(x=>!q||x.t.toLowerCase().includes(q)).map(x=>`<div class="bg-white rounded-xl p-3 border text-xs"><b class="text-[#1e3a8a]">${x.t}</b><p class="text-slate-600 mt-0.5">${x.d}</p></div>`).join(''); }
+        async function fetchUpdatesJson() { try { const r=await fetch('./updates.json',{cache:'no-store'}); if(!r.ok) return; const d=await r.json(); if(d.lastChecked) document.getElementById('live-last-checked').textContent='Son kontrol: '+d.lastChecked; if(d.updates?.length){ document.getElementById('live-updates-box').classList.remove('hidden'); document.getElementById('live-updates-list').innerHTML=d.updates.slice(0,5).map(u=>`<div class="p-2 rounded bg-blue-50 border border-blue-100"><b>${u.title||''}</b> <span class="text-[10px] text-slate-500">${u.date||''}</span></div>`).join(''); } } catch(_){} }
+        function updateNetworkStatus() { const b=document.getElementById('network-badge'),d=document.getElementById('network-dot'),t=document.getElementById('network-text'); if(navigator.onLine){b.className="flex items-center space-x-1 px-2 py-1 rounded-full text-[10px] font-bold border bg-emerald-500/20 border-emerald-400/40 text-emerald-100";d.className="w-2 h-2 rounded-full bg-emerald-400";t.textContent="Çevrimiçi";}else{b.className="flex items-center space-x-1 px-2 py-1 rounded-full text-[10px] font-bold border bg-amber-500/25 border-amber-400/50 text-amber-100";d.className="w-2 h-2 rounded-full bg-amber-400";t.textContent="Çevrimdışı";} }
         function showToast(m) { const t=document.getElementById('toast'); t.textContent=m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),2200); }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initLockScreen(); updateNetworkStatus();
+            document.getElementById('rem-date').value = new Date().toISOString().split('T')[0];
+            syncUI(); renderReminders(); renderChecklists(); renderGlossary(''); fetchUpdatesJson();
+        });
     </script>
 </body>
 </html>
