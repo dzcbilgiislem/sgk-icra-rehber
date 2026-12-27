@@ -1,9 +1,9 @@
 {
-  "updatedAt": "27.12.2026 13:38",
+  "updatedAt": "27.12.2026 13:50",
   "documentsCount": 5,
   "documents": [
     {
-      "file": "GENELGE 2024_15.pdf",
+      "file": "pdfs/GENELGE 2024_15.pdf",
       "pagesCount": 9,
       "pages": [
         {
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "file": "GENELGE 2026_7.pdf",
+      "file": "pdfs/GENELGE 2026_7.pdf",
       "pagesCount": 6,
       "pages": [
         {
@@ -75,7 +75,7 @@
       ]
     },
     {
-      "file": "GENELGE-2026-24.pdf",
+      "file": "pdfs/GENELGE-2026-24.pdf",
       "pagesCount": 4,
       "pages": [
         {
@@ -97,7 +97,7 @@
       ]
     },
     {
-      "file": "GENELGENELGE 2024_12.pdf",
+      "file": "pdfs/GENELGENELGE 2024_12.pdf",
       "pagesCount": 137,
       "pages": [
         {
@@ -651,7 +651,7 @@
       ]
     },
     {
-      "file": "Tecil İşlemlerinde Tutar Güncellemeleri_19_12_2025.pdf",
+      "file": "pdfs/Tecil İşlemlerinde Tutar Güncellemeleri_19_12_2025.pdf",
       "pagesCount": 2,
       "pages": [
         {
