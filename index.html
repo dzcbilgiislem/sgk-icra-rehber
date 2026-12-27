@@ -186,16 +186,63 @@
                 </div>
                 <div id="glossary-list" class="space-y-2"></div>
             </section>
+
+            <!-- SEKME 6: ASİSTAN (RAG) -->
+            <section id="tab-asistan" class="hidden space-y-3 fade-in">
+                <!-- API Ayarları Paneli -->
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-sm font-extrabold text-[#1e3a8a] uppercase">Asistan Ayarları</h2>
+                        <button onclick="toggleAssistantSettings()" class="text-[10px] font-bold text-[#1e3a8a] bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded border border-blue-200">API Ayarları</button>
+                    </div>
+                    <div id="assistant-settings-panel" class="hidden space-y-2.5 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="space-y-1.5">
+                            <label class="text-[10px] font-bold text-slate-600 uppercase block">Sağlayıcı</label>
+                            <div class="flex gap-2">
+                                <button onclick="setAiProvider('openrouter')" id="ai-provider-openrouter" class="flex-1 py-2 rounded-lg border text-xs font-semibold bg-[#1e3a8a] text-white border-[#1e3a8a]">OpenRouter</button>
+                                <button onclick="setAiProvider('nvidia')" id="ai-provider-nvidia" class="flex-1 py-2 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-200">NVIDIA NIM</button>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[10px] font-bold text-slate-600 uppercase block">API Key</label>
+                            <input type="password" id="ai-api-key" placeholder="API anahtarınız (yalnızca bu cihazın localStorage'da saklanır)" class="w-full px-3 py-2 bg-slate-100 border rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[10px] font-bold text-slate-600 uppercase block">Model ID</label>
+                            <input type="text" id="ai-model-id" placeholder="Model ID" class="w-full px-3 py-2 bg-slate-100 border rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="saveAiSettings()" class="flex-1 py-2.5 bg-[#1e3a8a] text-white rounded-xl text-xs font-bold">Kaydet</button>
+                            <button onclick="clearAiSettings()" class="flex-1 py-2.5 bg-red-50 text-red-700 border border-red-200 rounded-xl text-xs font-bold">Temizle</button>
+                        </div>
+                        <p id="ai-settings-status" class="text-[10px] text-slate-500"></p>
+                    </div>
+                </div>
+
+                <!-- Sohbet -->
+                <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex-1 min-h-[320px] flex flex-col">
+                    <div class="flex justify-between items-center mb-2">
+                        <h2 class="text-sm font-extrabold text-[#1e3a8a]">SGK Asistanı</h2>
+                        <span id="ai-provider-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">API anahtarı gerekli</span>
+                    </div>
+                    <div id="ai-chat-messages" class="flex-1 overflow-y-auto space-y-3 p-2"></div>
+                    <div class="flex gap-2 pt-2 border-t border-slate-200">
+                        <input type="text" id="ai-question" placeholder="Sorunuzu yazın (ör. tecil faizi oranı nedir?)" onkeydown="if(event.key==='Enter')askAssistant()" class="flex-1 px-3.5 py-2.5 bg-slate-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                        <button onclick="askAssistant()" id="ai-ask-btn" class="px-4 py-2.5 bg-[#1e3a8a] text-white rounded-xl text-sm font-bold active:scale-[0.98]">Sor</button>
+                    </div>
+                </div>
+            </section>
         </main>
 
         <!-- ALT NAVİGASYON -->
         <nav class="bg-white border-t border-slate-200 fixed bottom-0 w-full max-w-md z-30 safe-bottom">
-            <div class="grid grid-cols-5 h-16">
+            <div class="grid grid-cols-6 h-16">
                 <button onclick="switchTab('rehber')" id="nav-rehber" class="nav-btn text-[#1e3a8a] font-bold text-[10px]">Rehber</button>
                 <button onclick="switchTab('takip')" id="nav-takip" class="nav-btn text-slate-400 text-[10px] relative">Takip<span id="nav-takip-badge" class="hidden absolute top-2 right-3 bg-red-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span></button>
                 <button onclick="switchTab('hesapla')" id="nav-hesapla" class="nav-btn text-slate-400 text-[10px]">Hesapla</button>
                 <button onclick="switchTab('kontrol')" id="nav-kontrol" class="nav-btn text-slate-400 text-[10px]">Kontrol</button>
                 <button onclick="switchTab('sozluk')" id="nav-sozluk" class="nav-btn text-slate-400 text-[10px]">Sözlük</button>
+                <button onclick="switchTab('asistan')" id="nav-asistan" class="nav-btn text-slate-400 text-[10px]">Asistan</button>
             </div>
         </nav>
 
@@ -307,6 +354,12 @@
 
         let cfg = JSON.parse(localStorage.getItem('icra_cfg_clean_v9') || 'null') || { ...DEFAULT_CONFIG };
         let activeGroup = 'all';
+        let aiSettings = JSON.parse(localStorage.getItem('icra_ai_settings_v1') || 'null') || {
+            provider: 'openrouter',
+            apiKey: '',
+            modelId: 'meta-llama/llama-3.1-8b-instruct:free'
+        };
+        let aiSourceMatches = [];
 
         const GROUP_META = {
             genelge:  { title: "1. 2026/24 Sayılı Genelge - İcra Servisi İşlemleri", badge: "bg-blue-50 text-[#1e3a8a] border-blue-100", label: "2026/24" },
@@ -636,8 +689,215 @@
             document.getElementById('res-authority-box').innerHTML = `<b>Yetkili Makam:</b> ${debt <= sgm ? 'SGM Müdürü' : 'İl Müdürü (Merkeze gitmez)'} (Sınır: ${formatTL(sgm)})`;
         }
 
+        // --- ASİSTAN (RAG) AYARLARI VE SORGU ---
+        function toggleAssistantSettings() {
+            document.getElementById('assistant-settings-panel').classList.toggle('hidden');
+        }
+
+        function setAiProvider(provider) {
+            aiSettings.provider = provider;
+            // Model ID boşsa (ilk yük / temizlemeden sonra) sadece o zaman sağlayıcıya özel varsayılan ata; doluysa koru.
+            if (!aiSettings.modelId) {
+                aiSettings.modelId = provider === 'nvidia' ? 'nvidia_nim/moonshotai/kimi-k3.1-pro' : 'meta-llama/llama-3.1-8b-instruct:free';
+            }
+            document.getElementById('ai-provider-openrouter').className = "flex-1 py-2 rounded-lg border text-xs font-semibold " + (provider === 'openrouter' ? 'bg-[#1e3a8a] text-white border-[#1e3a8a]' : 'bg-white text-slate-700 border-slate-200');
+            document.getElementById('ai-provider-nvidia').className = "flex-1 py-2 rounded-lg border text-xs font-semibold " + (provider === 'nvidia' ? 'bg-[#1e3a8a] text-white border-[#1e3a8a]' : 'bg-white text-slate-700 border-slate-200');
+            const modelInput = document.getElementById('ai-model-id');
+            modelInput.placeholder = provider === 'nvidia' ? 'nvidia_nim/moonshotai/kimi-k3.1-pro' : 'meta-llama/llama-3.1-8b-instruct:free';
+            if (!modelInput.value) modelInput.value = aiSettings.modelId;
+        }
+
+        function renderAiSettings() {
+            document.getElementById('ai-api-key').value = aiSettings.apiKey || '';
+            const modelInput = document.getElementById('ai-model-id');
+            if (!modelInput.value) modelInput.value = aiSettings.modelId || (aiSettings.provider === 'nvidia' ? 'nvidia_nim/moonshotai/kimi-k3.1-pro' : 'meta-llama/llama-3.1-8b-instruct:free');
+            setAiProvider(aiSettings.provider || 'openrouter');
+            const badge = document.getElementById('ai-provider-badge');
+            if (aiSettings.apiKey) {
+                badge.textContent = 'Hazır • ' + (aiSettings.provider === 'openrouter' ? 'OpenRouter' : 'NVIDIA NIM');
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+            } else {
+                badge.textContent = 'API anahtarı gerekli';
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800';
+            }
+        }
+
+        function saveAiSettings() {
+            const key = document.getElementById('ai-api-key').value.trim();
+            const model = document.getElementById('ai-model-id').value.trim();
+            if (!key) { showAiStatus('API anahtarı boş olamaz.'); return; }
+            if (!model) { showAiStatus('Model ID boş olamaz.'); return; }
+            aiSettings.apiKey = key;
+            aiSettings.modelId = model;
+            localStorage.setItem('icra_ai_settings_v1', JSON.stringify(aiSettings));
+            renderAiSettings();
+            showAiStatus('Ayarlar kaydedildi (yalnızca bu cihazda).');
+        }
+
+        function clearAiSettings() {
+            aiSettings = { provider: 'openrouter', apiKey: '', modelId: 'meta-llama/llama-3.1-8b-instruct:free' };
+            localStorage.removeItem('icra_ai_settings_v1');
+            renderAiSettings();
+            showAiStatus('Ayarlar temizlendi.');
+        }
+
+        function showAiStatus(m) {
+            const el = document.getElementById('ai-settings-status');
+            el.textContent = m;
+            setTimeout(() => { el.textContent = ''; }, 3000);
+        }
+
+        function escapeRegExp(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function chunkScore(text, keywords) {
+            const lower = normalizeTR(text);
+            let score = 0;
+            for (const kw of keywords) {
+                if (kw.length < 2) continue;
+                const matches = lower.match(new RegExp(escapeRegExp(kw), 'g'));
+                if (matches) score += matches.length;
+            }
+            return score;
+        }
+
+        async function searchIndexChunks(query, limit = 6) {
+            const keywords = normalizeTR(query).split(/\s+/).filter(kw => kw.length >= 2);
+            if (keywords.length === 0) return [];
+            const indexData = await loadPdfIndex();
+            if (!indexData || indexData.error || !Array.isArray(indexData.documents)) return [];
+            const scored = [];
+            for (const doc of indexData.documents) {
+                const isNote = (doc.file || '').startsWith('Notlar/');
+                for (const p of (doc.pages || [])) {
+                    const s = chunkScore(p.text, keywords);
+                    if (s > 0) scored.push({ file: doc.file, page: p.page, fullText: p.text, isNote, score: s });
+                }
+            }
+            scored.sort((a, b) => b.score - a.score);
+            return scored.slice(0, limit);
+        }
+
+        async function callAiApi(systemPrompt, userPrompt) {
+            const url = aiSettings.provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://integrate.api.nvidia.com/v1/chat/completions';
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + aiSettings.apiKey
+            };
+            if (aiSettings.provider === 'openrouter') {
+                headers['HTTP-Referer'] = window.location.origin;
+                headers['X-Title'] = 'IcraRehber Asistan';
+            }
+            const body = JSON.stringify({
+                model: aiSettings.modelId,
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: userPrompt }
+                ],
+                temperature: 0.3,
+                max_tokens: 1000
+            });
+            const res = await fetch(url, { method: 'POST', headers, body });
+            if (!res.ok) {
+                const err = new Error('HTTP ' + res.status);
+                err.status = res.status;
+                throw err;
+            }
+            const data = await res.json();
+            return data.choices[0].message.content || '';
+        }
+
+        function renderAiSourceCards() {
+            if (!aiSourceMatches || aiSourceMatches.length === 0) return '';
+            return '<div class="mt-3 pt-2 border-t border-slate-300"><div class="text-[10px] font-bold text-slate-500 uppercase mb-1">Kaynak Belgeler</div>' +
+                aiSourceMatches.map((m, i) => `
+                    <div onclick="openAssistantPdf(${i})" class="bg-blue-50/60 border border-blue-200 rounded-xl p-2 text-xs cursor-pointer active:scale-[0.98] transition mb-1.5">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-[#1e3a8a] truncate mr-2">${m.isNote ? '📝' : '📄'} ${escapeHTML(m.file)}</span>
+                            <span class="bg-white px-1.5 py-0.5 rounded border text-[#1e3a8a] text-[10px] font-bold">Sayfa ${m.page}</span>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed">${escapeHTML(m.fullText.slice(0, 260))}${m.fullText.length > 260 ? '…' : ''}</p>
+                    </div>
+                `).join('') + '</div>';
+        }
+
+        function openAssistantPdf(idx) {
+            const m = aiSourceMatches[idx];
+            if (!m) return;
+            document.getElementById('pdf-modal-file').textContent = (m.isNote ? '📝 ' : '📄 ') + m.file;
+            document.getElementById('pdf-modal-page').textContent = `Sayfa ${m.page}`;
+            const encodedPath = m.file.split('/').map(encodeURIComponent).join('/');
+            document.getElementById('pdf-modal-open-link').href = `./${encodedPath}#page=${m.page}`;
+            document.getElementById('pdf-modal-body').textContent = m.fullText;
+            document.getElementById('pdf-modal').classList.remove('hidden');
+        }
+
+        function appendAiBubble(html, type) {
+            const container = document.getElementById('ai-chat-messages');
+            const div = document.createElement('div');
+            div.className = type === 'user' ? 'flex justify-end' : 'flex justify-start';
+            const bubble = document.createElement('div');
+            bubble.className = type === 'user'
+                ? 'bg-[#1e3a8a] text-white text-xs rounded-2xl p-3 rounded-tr-none max-w-[85%] leading-relaxed'
+                : 'bg-slate-100 text-slate-800 text-xs rounded-2xl p-3 rounded-tl-none max-w-[85%] leading-relaxed border border-slate-200';
+            bubble.innerHTML = html;
+            div.appendChild(bubble);
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return bubble;
+        }
+
+        function nl2br(str) {
+            return escapeHTML(str).replace(/\n/g, '<br>');
+        }
+
+        async function askAssistant() {
+            const input = document.getElementById('ai-question');
+            const btn = document.getElementById('ai-ask-btn');
+            const q = input.value.trim();
+            if (!q) return;
+            if (!aiSettings.apiKey) {
+                appendAiBubble('<div class="text-amber-800 font-semibold">Lütfen önce "API Ayarları" panelinden API anahtarınızı girin ve kaydedin.</div>', 'assistant');
+                return;
+            }
+            appendAiBubble(escapeHTML(q), 'user');
+            input.value = '';
+            btn.disabled = true;
+            btn.textContent = 'Yükleniyor...';
+            const bubble = appendAiBubble('<span class="text-slate-500 text-[10px]">Cevap hazırlanıyor…</span>', 'assistant');
+            try {
+                const chunks = await searchIndexChunks(q, 6);
+                aiSourceMatches = chunks;
+                const systemPrompt = "Sadece aşağıdaki SGK genelgesi ve not parçalarına dayanarak Türkçe, net ve maddeli cevap ver. Bilgi bu parçalarda yoksa 'Bu bilgi ekli dokümanlarda yer almıyor.' de. Cevabın sonunda kaynak dosya ve sayfa/bölüm bilgisini belirit.";
+                let userPrompt;
+                if (chunks.length === 0) {
+                    userPrompt = 'Doküman parçası bulunamadı.\n\nSoru: ' + q;
+                } else {
+                    const context = chunks.map((c, i) =>
+                        '[Kaynak ' + (i + 1) + '] Dosya: ' + c.file + ' | Sayfa: ' + c.page + '\n' + c.fullText
+                    ).join('\n\n');
+                    userPrompt = 'Doküman parçaları:\n\n' + context + '\n\n---\n\nSoru: ' + q;
+                }
+                const answer = await callAiApi(systemPrompt, userPrompt);
+                let html = nl2br(answer);
+                if (chunks.length > 0) html += renderAiSourceCards();
+                else html += '<div class="mt-3 pt-2 border-t border-amber-300"><div class="text-[10px] font-bold text-amber-700 uppercase mb-1">Kaynak</div><p class="text-xs text-amber-800">Eşleşen belge parçası bulunamadı.</p></div>';
+                bubble.innerHTML = html;
+            } catch (err) {
+                let msg = 'Bir hata oluştu.';
+                if (err.status === 429 || (err.message && err.message.indexOf('429') !== -1)) msg = 'API sınırına ulaşıldı (429). Lütfen kısa süre sonra tekrar deneyin.';
+                else if (err.message && (err.message.indexOf('Failed to fetch') !== -1 || err.message.indexOf('TypeError') !== -1)) msg = 'Ağ hatası oluştu. İnternet bağlantınızı ve CORS ayarlarınızı kontrol edin.';
+                else if (err.message) msg = 'Hata: ' + escapeHTML(err.message);
+                bubble.innerHTML = '<div class="text-red-700 font-semibold">' + msg + '</div>';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sor';
+            }
+        }
+
         function switchTab(tab) {
-            ['rehber','takip','hesapla','kontrol','sozluk'].forEach(t => { document.getElementById('tab-'+t).classList.add('hidden'); const b=document.getElementById('nav-'+t); b.classList.remove('text-[#1e3a8a]','font-bold'); b.classList.add('text-slate-400'); });
+            ['rehber','takip','hesapla','kontrol','sozluk','asistan'].forEach(t => { document.getElementById('tab-'+t).classList.add('hidden'); const b=document.getElementById('nav-'+t); b.classList.remove('text-[#1e3a8a]','font-bold'); b.classList.add('text-slate-400'); });
             document.getElementById('tab-'+tab).classList.remove('hidden'); const a=document.getElementById('nav-'+tab); a.classList.add('text-[#1e3a8a]','font-bold'); a.classList.remove('text-slate-400');
         }
         let reminders = JSON.parse(localStorage.getItem('icra_rem_v4') || '[]'), checkedMap = JSON.parse(localStorage.getItem('icra_chk_v4') || '{}');
@@ -659,7 +919,7 @@
             window.addEventListener('online', updateNetworkStatus);
             window.addEventListener('offline', updateNetworkStatus);
             document.getElementById('rem-date').value = new Date().toISOString().split('T')[0];
-            syncUI(); renderReminders(); renderChecklists(); renderGlossary(''); fetchUpdatesJson();
+            syncUI(); renderReminders(); renderChecklists(); renderGlossary(''); renderAiSettings(); fetchUpdatesJson();
         });
     </script>
 
