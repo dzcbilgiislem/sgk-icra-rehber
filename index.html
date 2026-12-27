@@ -498,9 +498,19 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             initLockScreen(); updateNetworkStatus();
+            window.addEventListener('online', updateNetworkStatus);
+            window.addEventListener('offline', updateNetworkStatus);
             document.getElementById('rem-date').value = new Date().toISOString().split('T')[0];
             syncUI(); renderReminders(); renderChecklists(); renderGlossary(''); fetchUpdatesJson();
         });
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
