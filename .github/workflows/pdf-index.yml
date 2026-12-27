@@ -1,0 +1,41 @@
+name: PDF Mevzuat İndeksle
+
+on:
+  push:
+    paths:
+      - 'pdfs/**'
+      - 'scripts/index_pdfs.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  index-pdfs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: pypdf yükle
+        run: pip install pypdf
+
+      - name: PDF'leri tara ve JSON oluştur
+        run: python scripts/index_pdfs.py
+
+      - name: mevzuat-index.json dosyasını kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mevzuat-index.json
+          if git diff --staged --quiet; then
+            echo "Değişiklik yok."
+          else
+            git commit -m "Otomatik PDF mevzuat indeksi güncellendi"
+            git push
+          fi
