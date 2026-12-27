@@ -3,36 +3,37 @@ import json
 from datetime import datetime
 from pypdf import PdfReader
 
-PDF_DIR = "pdfs"
+PDF_DIRS = ["pdfs", "Notlar"]
 OUT_FILE = "mevzuat-index.json"
 
 def build_index():
-    os.makedirs(PDF_DIR, exist_ok=True)
     docs = []
 
-    for filename in sorted(os.listdir(PDF_DIR)):
-        if not filename.lower().endswith(".pdf"):
-            continue
+    for pdf_dir in PDF_DIRS:
+        os.makedirs(pdf_dir, exist_ok=True)
 
-        filepath = os.path.join(PDF_DIR, filename)
-        try:
-            reader = PdfReader(filepath)
-            pages = []
-            for i, page in enumerate(reader.pages, start=1):
-                text = (page.extract_text() or "").strip()
-                # Fazla boşluk ve satır sonlarını temizle
-                text = " ".join(text.split())
-                if text:
-                    pages.append({"page": i, "text": text})
+        for filename in sorted(os.listdir(pdf_dir)):
+            if not filename.lower().endswith(".pdf"):
+                continue
 
-            docs.append({
-                "file": filename,
-                "pagesCount": len(reader.pages),
-                "pages": pages
-            })
-            print(f"İndekslendi: {filename} ({len(pages)} dolu sayfa)")
-        except Exception as e:
-            print(f"Hata ({filename}): {e}")
+            filepath = os.path.join(pdf_dir, filename)
+            try:
+                reader = PdfReader(filepath)
+                pages = []
+                for i, page in enumerate(reader.pages, start=1):
+                    text = (page.extract_text() or "").strip()
+                    text = " ".join(text.split())
+                    if text:
+                        pages.append({"page": i, "text": text})
+
+                docs.append({
+                    "file": f"{pdf_dir}/{filename}",
+                    "pagesCount": len(reader.pages),
+                    "pages": pages
+                })
+                print(f"İndekslendi: {pdf_dir}/{filename} ({len(pages)} dolu sayfa)")
+            except Exception as e:
+                print(f"Hata ({pdf_dir}/{filename}): {e}")
 
     payload = {
         "updatedAt": datetime.now().strftime("%d.%m.%Y %H:%M"),
