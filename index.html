@@ -23,6 +23,7 @@
         .custom-checkbox:checked + div { background-color: #059669; border-color: #059669; }
         .custom-checkbox:checked + div svg { display: block; }
         .custom-checkbox:checked ~ span { text-decoration: line-through; color: #94a3b8; }
+        mark { background-color: #fef08a; color: #1e293b; padding: 0 2px; border-radius: 3px; font-weight: 700; }
     </style>
 </head>
 <body class="text-slate-800 antialiased flex justify-center min-h-screen">
@@ -48,7 +49,7 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                     <h1 class="text-sm font-extrabold">İcraRehber</h1>
-                    <span id="version-badge" class="text-[9px] font-bold bg-[#1e40af] text-blue-100 px-1.5 py-0.5 rounded">v2026.12.27.6</span>
+                    <span id="version-badge" class="text-[9px] font-bold bg-[#1e40af] text-blue-100 px-1.5 py-0.5 rounded">v2026.12.27.7</span>
                 </div>
                 <p class="text-[10px] text-blue-200 truncate">Güncel Değerler (2026/24 &amp; 2026/15)</p>
             </div>
@@ -180,6 +181,21 @@
             </div>
         </div>
 
+        <!-- PDF SAYFA GÖRÜNTÜLEYİCİ MODALI -->
+        <div id="pdf-modal" class="hidden fixed inset-0 z-50 flex justify-center bg-black/50">
+            <div class="w-full max-w-md bg-[#f1f5f9] h-full flex flex-col modal-slide">
+                <div class="bg-[#1e3a8a] text-white px-4 py-3 flex justify-between items-center gap-2">
+                    <button onclick="closePdfModal()" class="text-sm font-semibold shrink-0">← Geri</button>
+                    <span id="pdf-modal-page" class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full shrink-0">Sayfa</span>
+                </div>
+                <div class="p-3 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+                    <div id="pdf-modal-file" class="text-[11px] font-bold text-[#1e3a8a] truncate"></div>
+                    <a id="pdf-modal-open-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 bg-[#1e3a8a] text-white rounded-lg text-[11px] font-bold shrink-0">PDF'i Aç</a>
+                </div>
+                <div id="pdf-modal-body" class="flex-1 overflow-y-auto p-4 text-xs text-slate-800 leading-relaxed whitespace-pre-wrap bg-white m-3 rounded-2xl border border-slate-200 shadow-sm"></div>
+            </div>
+        </div>
+
         <!-- GÜNCELLEME & SON DEĞİŞİKLİKLER MODALI -->
         <div id="update-modal" class="hidden fixed inset-0 z-50 flex justify-center bg-black/50">
             <div class="w-full max-w-md bg-[#f1f5f9] h-full flex flex-col modal-slide">
@@ -248,7 +264,7 @@
             sgmDigerBuyuk: 15000000,
             sgmIl: 13000000,
             raporSinir: 900000,
-            version: "2026.12.27.6",
+            version: "2026.12.27.7",
             lastRef: "SGK Genelgesi 2026/24",
             lastDate: "03.12.2026",
             lastChanges: [
@@ -260,7 +276,7 @@
             ]
         };
 
-        let cfg = JSON.parse(localStorage.getItem('icra_cfg_clean_v6') || 'null') || { ...DEFAULT_CONFIG };
+        let cfg = JSON.parse(localStorage.getItem('icra_cfg_clean_v7') || 'null') || { ...DEFAULT_CONFIG };
 
         function syncUI() {
             document.getElementById('version-badge').textContent = 'v' + cfg.version;
@@ -295,7 +311,7 @@
             cfg.lastDate = new Date().toLocaleDateString('tr-TR');
             cfg.lastChanges = diffs;
             cfg.version = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
-            localStorage.setItem('icra_cfg_clean_v6', JSON.stringify(cfg));
+            localStorage.setItem('icra_cfg_clean_v7', JSON.stringify(cfg));
             syncUI();
             showToast("Yeni değişiklikler kaydedildi!");
         }
@@ -334,10 +350,28 @@
         }
 
         let pdfIndexCache = null;
-        let searchScope = 'all'; // 'all' | 'notes' | 'circulars'
+        let lastPdfMatches = [];
+        let lastSearchRaw = '';
+        let searchScope = 'all';
 
         function normalizeTR(str) {
             return (str || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
+        }
+
+        function escapeHTML(str) {
+            return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightText(text, query) {
+            const safe = escapeHTML(text);
+            const q = (query || '').trim();
+            if (!q) return safe;
+            try {
+                const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                return safe.replace(new RegExp(escaped, 'gi'), m => `<mark>${m}</mark>`);
+            } catch (_) {
+                return safe;
+            }
         }
 
         function setSearchScope(scope) {
@@ -366,7 +400,28 @@
             }
         }
 
+        function openPdfMatch(idx) {
+            const m = lastPdfMatches[idx];
+            if (!m) return;
+            document.getElementById('pdf-modal-file').textContent = (m.isNote ? '📝 ' : '📄 ') + m.file;
+            document.getElementById('pdf-modal-page').textContent = `Sayfa ${m.page}`;
+            const encodedPath = m.file.split('/').map(encodeURIComponent).join('/');
+            document.getElementById('pdf-modal-open-link').href = `./${encodedPath}#page=${m.page}`;
+            const bodyEl = document.getElementById('pdf-modal-body');
+            bodyEl.innerHTML = highlightText(m.fullText, lastSearchRaw);
+            document.getElementById('pdf-modal').classList.remove('hidden');
+            setTimeout(() => {
+                const firstMark = bodyEl.querySelector('mark');
+                if (firstMark) firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 150);
+        }
+
+        function closePdfModal() {
+            document.getElementById('pdf-modal').classList.add('hidden');
+        }
+
         async function handleSearch(v) {
+            lastSearchRaw = (v || '').trim();
             const q = normalizeTR(v);
             const listEl = document.getElementById('procedures-list');
 
@@ -399,7 +454,7 @@
                 return;
             }
 
-            const pdfMatches = [];
+            lastPdfMatches = [];
             for (const doc of indexData.documents) {
                 const isNote = (doc.file || '').startsWith('Notlar/');
                 if (searchScope === 'notes' && !isNote) continue;
@@ -410,42 +465,42 @@
                     const pos = lower.indexOf(q);
                     if (pos !== -1) {
                         const start = Math.max(0, pos - 60);
-                        const end = Math.min(lower.length, pos + q.length + 140);
+                        const end = Math.min(p.text.length, pos + q.length + 140);
                         let snippet = p.text.slice(start, end);
                         if (start > 0) snippet = '...' + snippet;
                         if (end < p.text.length) snippet = snippet + '...';
-                        pdfMatches.push({ file: doc.file, page: p.page, snippet, isNote });
-                        if (pdfMatches.length >= 15) break;
+                        lastPdfMatches.push({ file: doc.file, page: p.page, snippet, fullText: p.text, isNote });
+                        if (lastPdfMatches.length >= 15) break;
                     }
                 }
-                if (pdfMatches.length >= 15) break;
+                if (lastPdfMatches.length >= 15) break;
             }
 
-            if (pdfMatches.length > 0) {
+            if (lastPdfMatches.length > 0) {
                 const title = searchScope === 'notes'
-                    ? `Notlarımda Bulunanlar (${pdfMatches.length})`
+                    ? `Notlarımda Bulunanlar (${lastPdfMatches.length})`
                     : searchScope === 'circulars'
-                        ? `Genelgelerde Bulunanlar (${pdfMatches.length})`
-                        : `PDF Dökümanlarında Bulunanlar (${pdfMatches.length})`;
+                        ? `Genelgelerde Bulunanlar (${lastPdfMatches.length})`
+                        : `PDF Dökümanlarında Bulunanlar (${lastPdfMatches.length})`;
 
                 listEl.insertAdjacentHTML('beforeend', `
                     <div class="pt-2">
                         <div class="text-[11px] font-extrabold text-[#1e3a8a] uppercase tracking-wider px-1 mb-2">${title}</div>
                         <div class="space-y-2">
-                            ${pdfMatches.map(m => `
-                                <div class="${m.isNote ? 'bg-amber-50/70 border-amber-200' : 'bg-blue-50/70 border-blue-200'} rounded-2xl p-3 border text-xs">
+                            ${lastPdfMatches.map((m, idx) => `
+                                <div onclick="openPdfMatch(${idx})" class="${m.isNote ? 'bg-amber-50/70 border-amber-200 hover:bg-amber-100/60' : 'bg-blue-50/70 border-blue-200 hover:bg-blue-100/60'} rounded-2xl p-3 border text-xs cursor-pointer active:scale-[0.99] transition">
                                     <div class="flex justify-between items-center text-[10px] font-bold ${m.isNote ? 'text-amber-800' : 'text-[#1e3a8a]'} mb-1">
                                         <span class="truncate mr-2">${m.isNote ? '📝' : '📄'} ${m.file}</span>
-                                        <span class="bg-white px-2 py-0.5 rounded border shrink-0">Sayfa ${m.page}</span>
+                                        <span class="bg-white px-2 py-0.5 rounded border shrink-0">Sayfa ${m.page} →</span>
                                     </div>
-                                    <p class="text-slate-700 leading-relaxed">${m.snippet}</p>
+                                    <p class="text-slate-700 leading-relaxed">${highlightText(m.snippet, lastSearchRaw)}</p>
                                 </div>`).join('')}
                         </div>
                     </div>`);
             } else {
                 listEl.insertAdjacentHTML('beforeend', `
                     <div class="p-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-500 text-center">
-                        "${v}" için ${searchScope === 'notes' ? 'Notlar' : searchScope === 'circulars' ? 'Genelgeler' : 'PDF'} içinde eşleşme bulunamadı.
+                        "${escapeHTML(v)}" için ${searchScope === 'notes' ? 'Notlar' : searchScope === 'circulars' ? 'Genelgeler' : 'PDF'} içinde eşleşme bulunamadı.
                     </div>`);
             }
         }
