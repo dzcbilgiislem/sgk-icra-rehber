@@ -48,7 +48,7 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                     <h1 class="text-sm font-extrabold">İcraRehber</h1>
-                    <span id="version-badge" class="text-[9px] font-bold bg-[#1e40af] text-blue-100 px-1.5 py-0.5 rounded">v2026.12.27.5</span>
+                    <span id="version-badge" class="text-[9px] font-bold bg-[#1e40af] text-blue-100 px-1.5 py-0.5 rounded">v2026.12.27.6</span>
                 </div>
                 <p class="text-[10px] text-blue-200 truncate">Güncel Değerler (2026/24 &amp; 2026/15)</p>
             </div>
@@ -71,9 +71,17 @@
 
                 <!-- ARAMA -->
                 <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
-                    <input type="text" id="search-input" placeholder="İşlem, madde veya PDF içinde ara (ör. 900.000, ölüm)..." oninput="handleSearch(this.value)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2.5">
-                        <button onclick="quickFilter('')" class="px-2.5 py-1 rounded-lg bg-[#1e3a8a] text-white text-[11px] font-semibold">Tümü</button>
+                    <input type="text" id="search-input" placeholder="İşlem, madde veya PDF içinde ara (ör. 900.000, peşinat)..." oninput="handleSearch(this.value)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+
+                    <!-- ARAMA KAPSAM SEÇİMİ -->
+                    <div class="flex gap-1.5 mt-2">
+                        <button onclick="setSearchScope('all')" id="scope-all" class="flex-1 py-1.5 rounded-lg bg-[#1e3a8a] text-white text-[11px] font-bold">Tümü</button>
+                        <button onclick="setSearchScope('notes')" id="scope-notes" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold border border-slate-200">Notlarımda Ara</button>
+                        <button onclick="setSearchScope('circulars')" id="scope-circulars" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold border border-slate-200">Genelgede Ara</button>
+                    </div>
+
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2">
+                        <button onclick="quickFilter('')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">Hepsi</button>
                         <button onclick="quickFilter('Tecil')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-100">Tecil</button>
                         <button onclick="quickFilter('Ödeme Emri')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#1e3a8a] text-[11px] font-semibold border border-blue-100">Ödeme Emri</button>
                         <button onclick="quickFilter('E-Haciz')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-semibold border border-red-100">E-Haciz</button>
@@ -240,7 +248,7 @@
             sgmDigerBuyuk: 15000000,
             sgmIl: 13000000,
             raporSinir: 900000,
-            version: "2026.12.27.5",
+            version: "2026.12.27.6",
             lastRef: "SGK Genelgesi 2026/24",
             lastDate: "03.12.2026",
             lastChanges: [
@@ -252,7 +260,7 @@
             ]
         };
 
-        let cfg = JSON.parse(localStorage.getItem('icra_cfg_clean_v5') || 'null') || { ...DEFAULT_CONFIG };
+        let cfg = JSON.parse(localStorage.getItem('icra_cfg_clean_v6') || 'null') || { ...DEFAULT_CONFIG };
 
         function syncUI() {
             document.getElementById('version-badge').textContent = 'v' + cfg.version;
@@ -287,7 +295,7 @@
             cfg.lastDate = new Date().toLocaleDateString('tr-TR');
             cfg.lastChanges = diffs;
             cfg.version = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
-            localStorage.setItem('icra_cfg_clean_v5', JSON.stringify(cfg));
+            localStorage.setItem('icra_cfg_clean_v6', JSON.stringify(cfg));
             syncUI();
             showToast("Yeni değişiklikler kaydedildi!");
         }
@@ -326,62 +334,118 @@
         }
 
         let pdfIndexCache = null;
+        let searchScope = 'all'; // 'all' | 'notes' | 'circulars'
+
+        function normalizeTR(str) {
+            return (str || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
+        }
+
+        function setSearchScope(scope) {
+            searchScope = scope;
+            ['all', 'notes', 'circulars'].forEach(s => {
+                const btn = document.getElementById('scope-' + s);
+                if (!btn) return;
+                if (s === scope) {
+                    btn.className = "flex-1 py-1.5 rounded-lg bg-[#1e3a8a] text-white text-[11px] font-bold";
+                } else {
+                    btn.className = "flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold border border-slate-200";
+                }
+            });
+            handleSearch(document.getElementById('search-input').value);
+        }
+
         async function loadPdfIndex() {
             if (pdfIndexCache) return pdfIndexCache;
             try {
                 const res = await fetch('./mevzuat-index.json?t=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) return null;
+                if (!res.ok) return { error: 'HTTP ' + res.status };
                 pdfIndexCache = await res.json();
                 return pdfIndexCache;
-            } catch (_) {
-                return null;
+            } catch (e) {
+                return { error: 'Dosya okunamadı' };
             }
         }
 
         async function handleSearch(v) {
-            const q = v.trim().toLowerCase();
+            const q = normalizeTR(v);
             const listEl = document.getElementById('procedures-list');
-            const filteredCards = getProcedures().filter(i =>
-                !q || i.title.toLowerCase().includes(q) || i.summary.toLowerCase().includes(q) || i.law.toLowerCase().includes(q) || i.details.some(d => d.toLowerCase().includes(q))
-            );
-            renderProcedures(filteredCards);
 
-            if (q.length < 3) return;
+            if (searchScope !== 'notes') {
+                const filteredCards = getProcedures().filter(i =>
+                    !q ||
+                    normalizeTR(i.title).includes(q) ||
+                    normalizeTR(i.summary).includes(q) ||
+                    normalizeTR(i.law).includes(q) ||
+                    i.details.some(d => normalizeTR(d).includes(q))
+                );
+                renderProcedures(filteredCards);
+            } else {
+                listEl.innerHTML = '';
+            }
+
+            if (q.length < 3) {
+                if (searchScope === 'notes' && !q) {
+                    listEl.innerHTML = `<div class="text-center text-xs text-slate-500 py-6 bg-white rounded-2xl border border-slate-200">Notlarınızda aramak için en az 3 harf yazın.</div>`;
+                }
+                return;
+            }
+
             const indexData = await loadPdfIndex();
-            if (!indexData || !Array.isArray(indexData.documents)) return;
+            if (!indexData || indexData.error || !Array.isArray(indexData.documents)) {
+                listEl.insertAdjacentHTML('beforeend', `
+                    <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+                        <b>Uyarı:</b> <code>mevzuat-index.json</code> yüklenemedi (${indexData?.error || 'bulunamadı'}). GitHub Actions'ın tamamlandığından emin olun.
+                    </div>`);
+                return;
+            }
 
             const pdfMatches = [];
             for (const doc of indexData.documents) {
-                for (const p of doc.pages) {
-                    const lower = p.text.toLowerCase();
+                const isNote = (doc.file || '').startsWith('Notlar/');
+                if (searchScope === 'notes' && !isNote) continue;
+                if (searchScope === 'circulars' && isNote) continue;
+
+                for (const p of (doc.pages || [])) {
+                    const lower = normalizeTR(p.text);
                     const pos = lower.indexOf(q);
                     if (pos !== -1) {
                         const start = Math.max(0, pos - 60);
-                        const end = Math.min(p.text.length, pos + q.length + 140);
+                        const end = Math.min(lower.length, pos + q.length + 140);
                         let snippet = p.text.slice(start, end);
                         if (start > 0) snippet = '...' + snippet;
                         if (end < p.text.length) snippet = snippet + '...';
-                        pdfMatches.push({ file: doc.file, page: p.page, snippet });
-                        if (pdfMatches.length >= 10) break;
+                        pdfMatches.push({ file: doc.file, page: p.page, snippet, isNote });
+                        if (pdfMatches.length >= 15) break;
                     }
                 }
-                if (pdfMatches.length >= 10) break;
+                if (pdfMatches.length >= 15) break;
             }
 
             if (pdfMatches.length > 0) {
+                const title = searchScope === 'notes'
+                    ? `Notlarımda Bulunanlar (${pdfMatches.length})`
+                    : searchScope === 'circulars'
+                        ? `Genelgelerde Bulunanlar (${pdfMatches.length})`
+                        : `PDF Dökümanlarında Bulunanlar (${pdfMatches.length})`;
+
                 listEl.insertAdjacentHTML('beforeend', `
                     <div class="pt-2">
-                        <div class="text-[11px] font-extrabold text-[#1e3a8a] uppercase tracking-wider px-1 mb-2">PDF Dökümanlarında Bulunanlar (${pdfMatches.length})</div>
+                        <div class="text-[11px] font-extrabold text-[#1e3a8a] uppercase tracking-wider px-1 mb-2">${title}</div>
                         <div class="space-y-2">
                             ${pdfMatches.map(m => `
-                                <div class="bg-blue-50/70 rounded-2xl p-3 border border-blue-200 text-xs">
-                                    <div class="flex justify-between items-center text-[10px] font-bold text-[#1e3a8a] mb-1">
-                                        <span class="truncate mr-2">📄 ${m.file}</span>
-                                        <span class="bg-white px-2 py-0.5 rounded border border-blue-100 shrink-0">Sayfa ${m.page}</span>
+                                <div class="${m.isNote ? 'bg-amber-50/70 border-amber-200' : 'bg-blue-50/70 border-blue-200'} rounded-2xl p-3 border text-xs">
+                                    <div class="flex justify-between items-center text-[10px] font-bold ${m.isNote ? 'text-amber-800' : 'text-[#1e3a8a]'} mb-1">
+                                        <span class="truncate mr-2">${m.isNote ? '📝' : '📄'} ${m.file}</span>
+                                        <span class="bg-white px-2 py-0.5 rounded border shrink-0">Sayfa ${m.page}</span>
                                     </div>
                                     <p class="text-slate-700 leading-relaxed">${m.snippet}</p>
                                 </div>`).join('')}
                         </div>
+                    </div>`);
+            } else {
+                listEl.insertAdjacentHTML('beforeend', `
+                    <div class="p-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-500 text-center">
+                        "${v}" için ${searchScope === 'notes' ? 'Notlar' : searchScope === 'circulars' ? 'Genelgeler' : 'PDF'} içinde eşleşme bulunamadı.
                     </div>`);
             }
         }
