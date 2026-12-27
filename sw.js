@@ -1,5 +1,5 @@
-const CACHE_NAME = 'icra-rehber-v2';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'icra-rehber-v3';
+const ASSETS = ['./', './index.html', './manifest.json', './updates.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -20,10 +20,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-store' })
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+        }
         return res;
       })
       .catch(() => caches.match(e.request).then((res) => res || caches.match('./index.html')))
