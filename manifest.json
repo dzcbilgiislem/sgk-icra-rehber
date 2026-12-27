@@ -1,0 +1,10 @@
+{
+  "name": "İcraRehber - SGK 6183 Asistanı",
+  "short_name": "İcraRehber",
+  "description": "SGK İcra Servisi için çevrimiçi ve çevrimdışı 6183/5510 mevzuat rehberi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait"
+}

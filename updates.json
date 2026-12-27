@@ -1,0 +1,16 @@
+{
+  "lastChecked": "27.12.2026",
+  "updates": [
+    {
+      "id": "sgk-2026-24",
+      "date": "03.12.2026",
+      "title": "SGK Genelgesi 2026/24 — Tecil Faizi %18",
+      "summary": "Yıllık tecil faizi oranı %29'dan %18'e düşürüldü. SGM yetki limitleri güncellendi.",
+      "sourceUrl": "https://www.resmigazete.gov.tr",
+      "changes": {
+        "tecilFaizi": 18,
+        "teminatsizSinir": 10000000
+      }
+    }
+  ]
+}
