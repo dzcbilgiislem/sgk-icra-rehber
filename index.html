@@ -1,45 +1,297 @@
-<!-- 4 GENELGE BİRLEŞTİRİLMİŞ: NEYDİ -> NE OLDU (2024/12 - 2024/15 - 2026/7 - 2026/24) -->
-<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mt-4 space-y-3 text-sm text-slate-800">
-  <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-    <h3 class="font-bold text-slate-900 text-base">Mevzuat Değişiklik Geçmişi (Neydi → Ne Oldu)</h3>
-    <span class="text-xs font-semibold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">4 Genelge Birleşik</span>
-  </div>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGK İcra ve Tecil Rehberi</title>
+  <meta name="theme-color" content="#1e3a8a" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --red-bg: #fef2f2;
+      --red-border: #dc2626;
+      --green-bg: #ecfdf5;
+      --green-border: #059669;
+      --amber-bg: #fffbeb;
+      --amber-border: #d97706;
+      --blue-bg: #eff6ff;
+      --blue-border: #2563eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 17px; font-weight: 700; }
+    .badge {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    main {
+      max-width: 760px;
+      margin: 16px auto;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .item {
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .item:first-of-type { border-top: none; padding-top: 2px; }
+    .item-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .item-desc { font-size: 13.5px; color: var(--muted); }
+    .diff {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: #334155;
+      border-left: 3px solid var(--blue-border);
+      background: var(--blue-bg);
+    }
+    .diff.red { background: var(--red-bg); border-left-color: var(--red-border); }
+    .diff.green { background: var(--green-bg); border-left-color: var(--green-border); }
+    .diff.amber { background: var(--amber-bg); border-left-color: var(--amber-border); }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.secondary { background: #e2e8f0; color: #0f172a; }
+    .note {
+      font-size: 12px;
+      color: #64748b;
+      text-align: center;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>SGK İcra &amp; Tecil Rehberi</h1>
+      <span class="badge">v2026.12.27.3</span>
+    </div>
+  </header>
 
-  <!-- 1. Taksit & Cari Ay İhlali -->
-  <div class="bg-white border border-red-200 rounded-xl p-3">
-    <div class="font-bold text-red-900 mb-1">1. Taksit ve Cari Ay İhlal Sınırı (m.17.8.1 & m.17.8.2.2)</div>
-    <p class="text-xs text-slate-500 mb-1"><strong>Eski (2024/12):</strong> Toplam 3 aylık taksit veya yılda 3 cari ay ödenmezse bozulurdu (en fazla 2 aksatmada son taksit/yıl sonu beklenirdi).</p>
-    <p class="text-slate-800"><strong>Yeni (2026/7 - 30.01.2026):</strong> Toplam <strong>4 aylık taksit</strong> veya bir takvim yılında <strong>4 cari ay</strong> ödenmezse bozulur. En fazla 3 aksatma hâlinde son taksit/ertesi yıl sonu beklenir. <em>(Mücbir sebep tecillerinde de 3 → 4 oldu. İPC için cari ay şartı yoktur.)</em></p>
-  </div>
+  <main>
+    <!-- 2026/24 Geçici Dönem -->
+    <section class="card">
+      <h2>
+        <span>%18 Faizli Geçici Tecil Dönemi (2026/24)</span>
+        <span style="font-size:12px;background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:999px;">03.12.2026 – 31.01.2027</span>
+      </h2>
 
-  <!-- 2. Teminatsız Tecil & İlk Taksit -->
-  <div class="bg-white border border-emerald-200 rounded-xl p-3">
-    <div class="font-bold text-emerald-900 mb-1">2. Teminatsız Tecil, Peşinat ve Kademeli Tecil (m.17.4 & m.17.6)</div>
-    <p class="text-xs text-slate-500 mb-1"><strong>Eski (2024/12 & 2024/15):</strong> Teminatsız sınır 50.000 TL; en az %10 peşinat (2024/15'te 9 taksit altı eşit); kademeli tecilde ilk 5 taksit %50 altı olamaz.</p>
-    <p class="text-slate-800"><strong>Yeni (2026/7):</strong> Teminatsız tecil sınırı <strong>250.000 TL</strong>'ye çıktı (aşan kısmın yarısı teminat). <strong>%10 peşinat şartı kalktı</strong>; belirlenen ilk taksit defaten ödenir. Kademeli tecilde ilk <strong>6 taksit</strong> %50'den az olmamak kaydıyla planlanır.</p>
-  </div>
+      <div class="item">
+        <div class="item-title">1. Başvuru ve İlk Taksit Takvimi</div>
+        <div class="item-desc">2026 yılı Kasım ayı (dâhil) öncesine ilişkin prim borçları ile 31.01.2027'ye kadar tebliğ edilip kesinleşmiş İPC borçları için son başvuru ve ilk taksit ödeme tarihi <strong>31.01.2027</strong> (tatil nedeniyle <strong>01.02.2027</strong>).</div>
+      </div>
 
-  <!-- 3. Bozulan Tecil & Çok Zor Durum -->
-  <div class="bg-white border border-amber-200 rounded-xl p-3">
-    <div class="font-bold text-amber-900 mb-1">3. Bozulan Tecil Hakkı ve Çok Zor Durum Sınırı (m.17.2 & m.17.5.3)</div>
-    <p class="text-xs text-slate-500 mb-1"><strong>Eski (2024/12 → 2024/15):</strong> Çok zor durum raporu sınırı 500.000 TL → 700.000 TL oldu. Bozulan tecil sayısı 3 → 2'ye düşürüldü.</p>
-    <p class="text-slate-800"><strong>Yeni (2026/7):</strong> Rapor sınırı <strong>700.000 TL</strong> olarak devam ediyor. Bozulan tecil sınırı tekrar <strong>3 kez</strong> oldu; ayrıca borcu tamamen ödenen bozulmuş teciller bu sayıya <strong>dâhil edilmez</strong>.</p>
-  </div>
+      <div class="item">
+        <div class="item-title">2. Tecil Faiz Oranı</div>
+        <div class="item-desc">Bu kapsamda yapılacak tecil işlemlerinde yıllık <strong>%18</strong> tecil faizi uygulanır. 03.12.2026 öncesi için eski oranlar, sonrası için %18 geçerlidir.</div>
+        <div class="diff">
+          <strong>Neydi → Ne Oldu:</strong> 2024/12 döneminde yıllık <em>%29</em> iken, <strong>SGK 2026/24</strong> ile <strong>%18</strong>'e düşürüldü.
+        </div>
+      </div>
 
-  <!-- 4. 2026/24 Geçici Dönem -->
-  <div class="bg-white border border-blue-200 rounded-xl p-3">
-    <div class="font-bold text-blue-900 mb-1">4. %18 Faizli Geçici Tecil Dönemi (2026/24 | 03.12.2026 – 31.01.2027)</div>
-    <p class="text-xs text-slate-500 mb-1"><strong>Genel Hâl (2024/12 & 2024/15):</strong> %29 faiz, 18/36 ay vade, SGM limitleri 14M/12M/10M TL (üstü Merkeze gider).</p>
-    <p class="text-slate-800"><strong>Yeni (2026/24):</strong> Yıllık faiz <strong>%18</strong>; vade likidite &gt; 0,50 ise <strong>48 ay</strong>, ≤ 0,50 ise <strong>72 ay</strong> (belgesiz 48 ay). Son başvuru ve ilk taksit <strong>31.01.2027 (01.02.2027)</strong>. SGM limitleri <strong>18M / 15M / 13M TL</strong> (üstü İl Müdürü; Merkeze gitmez). <strong>2026 Aralık ve sonrası</strong> borçlar mevcut plana eklenmez.</p>
-  </div>
+      <div class="item">
+        <div class="item-title">3. Azami Taksit Süresi (Vade)</div>
+        <div class="item-desc">Likidite oranı <strong>&gt; 0,50</strong> ise azami <strong>48 ay</strong>; <strong>≤ 0,50</strong> ise azami <strong>72 ay</strong>. Çok zor durum belgesi sunulmazsa azami <strong>48 eşit taksit</strong> uygulanır (48 ay üzeri kademeli tecil uygulanmaz).</div>
+        <div class="diff">
+          <strong>Neydi → Ne Oldu:</strong> 2024/12 genel kuralı <em>18 ay / 36 ay</em> iken, <strong>SGK 2026/24</strong> geçici döneminde <strong>48 ay / 72 ay</strong> olarak uzatıldı.
+        </div>
+      </div>
 
-  <!-- 5. Diğer Güncel Hükümler -->
-  <div class="bg-white border border-slate-200 rounded-xl p-3">
-    <div class="font-bold text-slate-900 mb-1">5. Hâlâ Geçerli 2024/15 Eklemeleri (m.13.3.6, m.17.9, m.19.9.2)</div>
-    <ul class="list-disc pl-5 text-slate-700 space-y-1 text-xs">
-      <li><strong>Ölüm Hâlinde İPC:</strong> Cezaların şahsiliği (Anayasa m.38/7) gereği tahsilinden vazgeçilir.</li>
-      <li><strong>Mücbir Sebep:</strong> Daha önce bozulan tecil sayısına bakılmaz; cari ay primleri faizsiz tecile eklenmez.</li>
-      <li><strong>Haczedilemeyen Mallar:</strong> Spor federasyonlarının malları (bent 42) ve er/erbaş harçlıkları (bent 43) eklendi.</li>
-    </ul>
-  </div>
-</div>
+      <div class="item">
+        <div class="item-title">4. Tecil Yetki Limitleri (SGM Müdürleri)</div>
+        <div class="item-desc">İstanbul/Ankara/İzmir: <strong>18.000.000 TL</strong> | Diğer büyükşehirler: <strong>15.000.000 TL</strong> | Diğer iller: <strong>13.000.000 TL</strong>. Bu tutarları aşanlarda <strong>İl Müdürü</strong> yetkilidir; Merkez Teşkilatına gönderilmez.</div>
+        <div class="diff">
+          <strong>Neydi → Ne Oldu:</strong> 2024/12 (<em>10M / 8M / 7M TL</em>) → 2024/15 (<em>14M / 12M / 10M TL</em>) → <strong>SGK 2026/24</strong> ile <strong>18M / 15M / 13M TL</strong> (üstü İl Müdürü).
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-title">5. Devam Eden Taksitlere Borç Ekleme (Bölüm 1/7)</div>
+        <div class="item-desc">31.01.2027 (01.02.2027) itibarıyla vadesi geçmiş borçlar, yazılı talep ve ödenmemiş taksit bulunmaması şartıyla mevcut plana eklenir. <strong>2026 Aralık ve sonrası</strong> (vadesi 31.01.2027 sonrası) borçlar mevcut plana <strong>eklenmez</strong>; ayrıca tecil edilebilir.</div>
+      </div>
+    </section>
+
+    <!-- Taksidin Bozulma Şartları -->
+    <section class="card">
+      <h2><span>Taksidin Bozulma Şartları (2024/12 &amp; 2026/7)</span></h2>
+
+      <div class="item">
+        <div class="item-title">1. Aylık Taksitlerin Aksatılması (m.17.8.1)</div>
+        <div class="item-desc">Tecil süresi boyunca toplam <strong>4 taksitin</strong> ödenmemesi hâlinde, ödenmeyen 4. taksitin ödeme süresini takip eden günde tecil bozulur. En fazla <strong>3 taksit</strong> ödenmezse, son taksit ödeme süresine kadar ödenmemesi hâlinde bozulur.</div>
+        <div class="diff red">
+          <strong>Neydi → Ne Oldu:</strong> 2024/12'de toplam <em>3 taksit / en fazla 2 taksit</em> iken, <strong>SGK 2026/7</strong> (30.01.2026) ile <strong>4 taksit / en fazla 3 taksit</strong> oldu. <em>(Mücbir sebep tecillerinde de 3 → 4 oldu.)</em>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-title">2. Cari Ay Primlerinin Aksatılması (m.17.8.2.2)</div>
+        <div class="item-desc">Bir takvim yılında <strong>4 cari aya</strong> ait borcun ödenmemesi hâlinde, 4. cari ayın son ödeme süresini takip eden günde tecil bozulur. En fazla <strong>3 cari ay</strong> borcu (tecil süresi aşılmadan) ertesi takvim yılı sonuna kadar ödenmezse takip eden ilk günde bozulur. <em>(İPC için cari ay şartı yoktur.)</em></div>
+        <div class="diff red">
+          <strong>Neydi → Ne Oldu:</strong> 2024/12'de yılda <em>3 cari ay / en fazla 2 cari ay</em> iken, <strong>SGK 2026/7</strong> ile yılda <strong>4 cari ay / en fazla 3 cari ay</strong> olarak güncellendi.
+        </div>
+      </div>
+    </section>
+
+    <!-- Teminat, Peşinat ve Diğer Esaslar -->
+    <section class="card">
+      <h2><span>Teminat, Peşinat ve Genel Esaslar</span></h2>
+
+      <div class="item">
+        <div class="item-title">1. Teminatsız Tecil Sınırı (m.17.6)</div>
+        <div class="item-desc">Alacaklı üniteye olan toplam borç <strong>250.000 TL</strong>'yi (bu tutar dâhil) aşmadıkça teminat aranmaz. Aşan kısmın <strong>%50'si</strong> kadar teminat alınır.</div>
+        <div class="diff green">
+          <strong>Neydi → Ne Oldu:</strong> 2024/12'de <em>50.000 TL</em> iken, <strong>SGK 2026/7</strong> ile <strong>250.000 TL</strong>'ye çıkarıldı.
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-title">2. İlk Taksit (Peşinat) ve Kademeli Tecil (m.17.4 &amp; m.17.4.1)</div>
+        <div class="item-desc">Tecil işlemi belirlenen ilk taksit tutarının defaten ödenmesiyle başlar. Kademeli tecilde ilk <strong>6 taksit</strong>, eşit taksit tutarının %50'sinden az olmamak kaydıyla planlanabilir.</div>
+        <div class="diff green">
+          <strong>Neydi → Ne Oldu:</strong> 2024/12'de en az <em>%10 peşinat</em> (2024/15'te 9 taksit altı eşit) ve ilk <em>5 taksit</em> iken, <strong>SGK 2026/7</strong> ile <strong>%10 şartı kalktı</strong> ve ilk <strong>6 taksit</strong> oldu.
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-title">3. Çok Zor Durum Raporu Sınırı (m.17.2)</div>
+        <div class="item-desc">Borç türü bazında <strong>700.000 TL</strong> üzerindeki borçlarda SMMM/YMM onaylı çok zor durum raporu (Ek-1/a) gerekir.</div>
+        <div class="diff amber">
+          <strong>Neydi → Ne Oldu:</strong> 2024/12'de <em>500.000 TL</em> iken, <strong>SGK 2024/15</strong> (01.01.2025) ile <strong>700.000 TL</strong>'ye yükseltildi.
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-title">4. Bozulan Tecil Sayısı (m.17.5.3)</div>
+        <div class="item-desc">Başvuru yılı ile önceki iki takvim yılında <strong>3 kez</strong> tecili bozulanların yeni talepleri, bozulmuş borç ödeninceye kadar kabul edilmez (borcu tamamen ödenenler sayılmaz).</div>
+        <div class="diff amber">
+          <strong>Neydi → Ne Oldu:</strong> 2024/12 (<em>3 defa</em>) → 2024/15 (<em>2 defa</em>) → <strong>SGK 2026/7</strong> ile tekrar <strong>3 kez</strong> oldu.
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-title">5. Hâlâ Geçerli 2024/15 Eklemeleri</div>
+        <div class="item-desc">
+          • <strong>Ölüm Hâlinde İPC (m.13.3.6):</strong> Cezaların şahsiliği (Anayasa m.38/7) gereği tahsilinden vazgeçilir.<br />
+          • <strong>Mücbir Sebep (m.17.9.9.1):</strong> Bozulan tecil sayısına bakılmaz; cari ay primleri faizsiz tecile eklenmez.<br />
+          • <strong>Haczedilemeyen Mallar (m.19.9.2):</strong> Spor federasyonlarının malları (bent 42) ve er/erbaş harçlıkları (bent 43) eklendi.
+        </div>
+      </div>
+    </section>
+
+    <!-- Günlük Kontrol ve Önbellek -->
+    <section class="card">
+      <h2><span>Günlük Mevzuat Takibi &amp; Güncelleme</span></h2>
+      <div class="item">
+        <div id="updates-box" class="item-desc">Günlük kontrol kayıtları yükleniyor...</div>
+        <div class="btn-row">
+          <button class="btn" onclick="forceRefresh()">Önbelleği Temizle &amp; Yenile</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="note">
+      Resmi işlem öncesinde yürürlükteki SGK Genelgesi ve 6183 s. Kanun asıl metnini kontrol ediniz.
+    </div>
+  </main>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    fetch('./updates.json?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const box = document.getElementById('updates-box');
+        if (!data) {
+          box.textContent = 'Henüz yeni bir otomatik bildirim kaydı yok.';
+          return;
+        }
+        const text = JSON.stringify(data);
+        box.textContent = text.length > 260 ? text.slice(0, 260) + '...' : text;
+      })
+      .catch(() => {
+        document.getElementById('updates-box').textContent = 'updates.json okunamadı (çevrimdışı olabilirsiniz).';
+      });
+
+    async function forceRefresh() {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      location.reload(true);
+    }
+  </script>
+</body>
+</html>
