@@ -1,0 +1,33 @@
+name: Günlük Resmî Gazete ve SGK Genelge Kontrolü
+
+on:
+  schedule:
+    # UTC 05:30 = Türkiye Saati 08:30
+    - cron: "30 5 * * *"
+  workflow_dispatch: # İsterseniz GitHub'dan elle de çalıştırabilirsiniz
+
+permissions:
+  contents: write
+
+jobs:
+  check-mevzuat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Resmî Gazete ve SGK Genelgeleri kontrol et
+        run: node scripts/check-mevzuat.mjs
+
+      - name: updates.json değiştiyse kaydet
+        run: |
+          git config user.name "mevzuat-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add updates.json
+          git diff --cached --quiet || git commit -m "Otomatik mevzuat kontrolü $(date +'%Y-%m-%d')"
+          git push
