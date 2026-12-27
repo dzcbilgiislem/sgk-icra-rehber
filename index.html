@@ -48,7 +48,7 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                     <h1 class="text-sm font-extrabold">İcraRehber</h1>
-                    <span id="version-badge" class="text-[9px] font-bold bg-[#1e40af] text-blue-100 px-1.5 py-0.5 rounded">v2026.12.27.4</span>
+                    <span id="version-badge" class="text-[9px] font-bold bg-[#1e40af] text-blue-100 px-1.5 py-0.5 rounded">v2026.12.27.5</span>
                 </div>
                 <p class="text-[10px] text-blue-200 truncate">Güncel Değerler (2026/24 &amp; 2026/15)</p>
             </div>
@@ -61,7 +61,6 @@
         <main class="flex-1 overflow-y-auto pb-24 px-3 pt-3">
             <!-- SEKME 1: REHBER -->
             <section id="tab-rehber" class="space-y-3 fade-in">
-                <!-- GÜNCEL DEĞERLER ÖZET ÇUBUĞU -->
                 <div class="flex items-center justify-between bg-white px-3 py-2.5 rounded-xl border border-slate-200 shadow-sm">
                     <div class="flex items-center space-x-2 min-w-0">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
@@ -72,7 +71,7 @@
 
                 <!-- ARAMA -->
                 <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
-                    <input type="text" id="search-input" placeholder="İşlem veya madde ara (ör. 48, tecil, haciz)..." oninput="handleSearch(this.value)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                    <input type="text" id="search-input" placeholder="İşlem, madde veya PDF içinde ara (ör. 900.000, ölüm)..." oninput="handleSearch(this.value)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2.5">
                         <button onclick="quickFilter('')" class="px-2.5 py-1 rounded-lg bg-[#1e3a8a] text-white text-[11px] font-semibold">Tümü</button>
                         <button onclick="quickFilter('Tecil')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-100">Tecil</button>
@@ -181,7 +180,6 @@
                     <button onclick="closeUpdateModal()" class="text-sm font-bold">✕</button>
                 </div>
                 <div class="flex-1 overflow-y-auto p-3.5 space-y-3 pb-10">
-                    <!-- Otomatik Tarama (updates.json) -->
                     <div id="live-updates-box" class="hidden bg-white rounded-2xl p-4 border border-blue-200 space-y-2">
                         <div class="flex justify-between items-center">
                             <span class="text-[10px] font-extrabold bg-blue-100 text-[#1e3a8a] px-2 py-0.5 rounded">Otomatik Tarama</span>
@@ -190,7 +188,6 @@
                         <div id="live-updates-list" class="space-y-1.5 text-xs"></div>
                     </div>
 
-                    <!-- SADECE SON DEĞİŞİKLİK ÖZETİ -->
                     <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-2 text-xs">
                         <div class="flex justify-between items-center">
                             <span id="last-change-title" class="font-extrabold text-[#1e3a8a]">Son Değişiklik: SGK Genelgesi 2026/24</span>
@@ -199,10 +196,8 @@
                         <ul id="last-change-list" class="list-disc pl-4 space-y-1 text-slate-700"></ul>
                     </div>
 
-                    <!-- İLERİDE YENİ GENELGE GELDİĞİNDE EKLEME FORMU -->
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
                         <h4 class="text-xs font-extrabold text-[#1e3a8a] uppercase">Yeni Genelge Değişikliği Ekle</h4>
-                        <p class="text-[11px] text-slate-500">Değerleri değiştirip kaydettiğinizde uygulama otomatik olarak sadece değişenleri yukarıdaki "Son Değişiklik" kutusuna yazar.</p>
                         <input type="text" id="man-ref" placeholder="Genelge Adı (ör. SGK 2027/3)" class="w-full px-2.5 py-2 bg-slate-50 border rounded-lg text-xs font-semibold">
                         <div class="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-600">
                             <div><label>Tecil Faizi (%)</label><input type="number" step="0.1" id="man-faiz" class="w-full mt-0.5 px-2.5 py-2 bg-slate-50 border rounded-lg text-xs text-slate-800"></div>
@@ -236,7 +231,6 @@
         }
         function lockApp() { localStorage.removeItem(LOCK_KEY); document.getElementById('icra-lock-screen').classList.remove('hidden'); }
 
-        // GÜNCEL VARSAYILAN DEĞERLER (2026/24 & 2026/15 & 2026/7 & 2024/15)
         const DEFAULT_CONFIG = {
             faiz: 18,
             teminatsiz: 10000000,
@@ -245,8 +239,8 @@
             sgmBuyuk3: 18000000,
             sgmDigerBuyuk: 15000000,
             sgmIl: 13000000,
-            raporSinir: 700000,
-            version: "2026.12.27.4",
+            raporSinir: 900000,
+            version: "2026.12.27.5",
             lastRef: "SGK Genelgesi 2026/24",
             lastDate: "03.12.2026",
             lastChanges: [
@@ -258,7 +252,7 @@
             ]
         };
 
-        let cfg = JSON.parse(localStorage.getItem('icra_cfg_clean_v4') || 'null') || { ...DEFAULT_CONFIG };
+        let cfg = JSON.parse(localStorage.getItem('icra_cfg_clean_v5') || 'null') || { ...DEFAULT_CONFIG };
 
         function syncUI() {
             document.getElementById('version-badge').textContent = 'v' + cfg.version;
@@ -293,7 +287,7 @@
             cfg.lastDate = new Date().toLocaleDateString('tr-TR');
             cfg.lastChanges = diffs;
             cfg.version = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
-            localStorage.setItem('icra_cfg_clean_v4', JSON.stringify(cfg));
+            localStorage.setItem('icra_cfg_clean_v5', JSON.stringify(cfg));
             syncUI();
             showToast("Yeni değişiklikler kaydedildi!");
         }
@@ -311,7 +305,7 @@
                         `<strong>SGM Yetki Limitleri:</strong> İst/Ank/İzm 18M TL, Büyükşehir 15M TL, Diğer 13M TL (üstü İl Müdürü; Merkeze gitmez).`,
                         `<strong>Taksit &amp; Cari Ay İhlali:</strong> Toplam <strong>${cfg.ihlal} taksit</strong> veya yılda <strong>${cfg.ihlal} cari ay</strong> ödenmezse tecil bozulur (2026/7).`,
                         `<strong>Bozulan Tecil Hakkı:</strong> Son 3 yılda 3 kez tecili bozulanın yeni talebi borç ödenene kadar kabul edilmez (ödenenler sayılmaz).`,
-                        `<strong>Çok Zor Durum Raporu:</strong> 700.000 TL (2024/15; 2026/24 kapsamında belgesiz 48 aya kadar tecil yapılabilir).`
+                        `<strong>Çok Zor Durum Raporu:</strong> ${cfg.raporSinir.toLocaleString('tr-TR')} TL (19.12.2025 Genel Yazı — 01.01.2026 yürürlüklü; 2026/24 kapsamında belgesiz 48 aya kadar tecil yapılabilir).`
                     ]
                 },
                 { id: 1, title: "Ödeme Emri Düzenleme ve Tebliği", category: "Ödeme Emri", law: "6183 m.55 & 2024/15", summary: "15 gün ödeme/mal bildirimi süresi. Ölüm hâlinde İPC tahsilinden vazgeçilir.", details: ["UETS evrakı 5. gün sonunda tebliğ sayılır.", "15 gün içinde ödeme/itiraz/mal bildirimi yoksa kesinleşir.", "Ölüm hâlinde İPC tahsilinden vazgeçilir (2024/15)."] },
@@ -330,7 +324,68 @@
                     <p class="text-[11px] text-slate-500 mt-0.5">${i.summary}</p>
                 </div>`).join('');
         }
-        function handleSearch(v) { const q = v.trim().toLowerCase(); renderProcedures(getProcedures().filter(i => !q || i.title.toLowerCase().includes(q) || i.summary.toLowerCase().includes(q) || i.law.toLowerCase().includes(q))); }
+
+        let pdfIndexCache = null;
+        async function loadPdfIndex() {
+            if (pdfIndexCache) return pdfIndexCache;
+            try {
+                const res = await fetch('./mevzuat-index.json?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return null;
+                pdfIndexCache = await res.json();
+                return pdfIndexCache;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function handleSearch(v) {
+            const q = v.trim().toLowerCase();
+            const listEl = document.getElementById('procedures-list');
+            const filteredCards = getProcedures().filter(i =>
+                !q || i.title.toLowerCase().includes(q) || i.summary.toLowerCase().includes(q) || i.law.toLowerCase().includes(q) || i.details.some(d => d.toLowerCase().includes(q))
+            );
+            renderProcedures(filteredCards);
+
+            if (q.length < 3) return;
+            const indexData = await loadPdfIndex();
+            if (!indexData || !Array.isArray(indexData.documents)) return;
+
+            const pdfMatches = [];
+            for (const doc of indexData.documents) {
+                for (const p of doc.pages) {
+                    const lower = p.text.toLowerCase();
+                    const pos = lower.indexOf(q);
+                    if (pos !== -1) {
+                        const start = Math.max(0, pos - 60);
+                        const end = Math.min(p.text.length, pos + q.length + 140);
+                        let snippet = p.text.slice(start, end);
+                        if (start > 0) snippet = '...' + snippet;
+                        if (end < p.text.length) snippet = snippet + '...';
+                        pdfMatches.push({ file: doc.file, page: p.page, snippet });
+                        if (pdfMatches.length >= 10) break;
+                    }
+                }
+                if (pdfMatches.length >= 10) break;
+            }
+
+            if (pdfMatches.length > 0) {
+                listEl.insertAdjacentHTML('beforeend', `
+                    <div class="pt-2">
+                        <div class="text-[11px] font-extrabold text-[#1e3a8a] uppercase tracking-wider px-1 mb-2">PDF Dökümanlarında Bulunanlar (${pdfMatches.length})</div>
+                        <div class="space-y-2">
+                            ${pdfMatches.map(m => `
+                                <div class="bg-blue-50/70 rounded-2xl p-3 border border-blue-200 text-xs">
+                                    <div class="flex justify-between items-center text-[10px] font-bold text-[#1e3a8a] mb-1">
+                                        <span class="truncate mr-2">📄 ${m.file}</span>
+                                        <span class="bg-white px-2 py-0.5 rounded border border-blue-100 shrink-0">Sayfa ${m.page}</span>
+                                    </div>
+                                    <p class="text-slate-700 leading-relaxed">${m.snippet}</p>
+                                </div>`).join('')}
+                        </div>
+                    </div>`);
+            }
+        }
+
         function quickFilter(t) { document.getElementById('search-input').value = t; handleSearch(t); }
         function openDetailModal(id) {
             const i = getProcedures().find(x => x.id === id); if (!i) return;
@@ -365,7 +420,8 @@
         }
         let reminders = JSON.parse(localStorage.getItem('icra_rem_v4') || '[]'), checkedMap = JSON.parse(localStorage.getItem('icra_chk_v4') || '{}');
         function addReminder() { const l=document.getElementById('rem-label').value.trim(), t=document.getElementById('rem-type').value, d=document.getElementById('rem-date').value; if(!l||!d) return; reminders.unshift({id:Date.now(),label:l,type:t,date:d,done:false}); localStorage.setItem('icra_rem_v4',JSON.stringify(reminders)); document.getElementById('rem-label').value=''; renderReminders(); }
-        function renderReminders() { const c=reminders.filter(r=>!r.done).length, b=document.getElementById('nav-takip-badge'); b.textContent=c; b.classList.toggle('hidden',c===0); document.getElementById('reminders-list').innerHTML = reminders.map(r=>`<div class="bg-white rounded-xl p-3 border flex justify-between text-xs"><div><b>${r.label}</b><p class="text-[11px] text-slate-500">${r.type} • ${r.date}</p></div><button onclick="reminders=reminders.filter(x=>x.id!==${r.id});localStorage.setItem('icra_rem_v4',JSON.stringify(reminders));renderReminders();" class="text-red-600 font-bold">Sil</button></div>`).join(''); }
+        function deleteReminder(id) { reminders=reminders.filter(x=>x.id!==id); localStorage.setItem('icra_rem_v4',JSON.stringify(reminders)); renderReminders(); }
+        function renderReminders() { const c=reminders.filter(r=>!r.done).length, b=document.getElementById('nav-takip-badge'); b.textContent=c; b.classList.toggle('hidden',c===0); document.getElementById('reminders-list').innerHTML = reminders.map(r=>`<div class="bg-white rounded-xl p-3 border flex justify-between text-xs"><div><b>${r.label}</b><p class="text-[11px] text-slate-500">${r.type} • ${r.date}</p></div><button onclick="deleteReminder(${r.id})" class="text-red-600 font-bold">Sil</button></div>`).join(''); }
         function renderChecklists() {
             const list = ["İlk taksit 01.02.2027'ye kadar ödendi mi?", `Tecil boyunca ${cfg.ihlal} taksit / yılda ${cfg.ihlal} cari ay sınırı aşılmadı mı?`, `Toplam borç ${cfg.teminatsiz.toLocaleString('tr-TR')} TL üstüyse %50 teminat alındı mı?`, "2026 Aralık ve sonrası borçlar mevcut plana eklenmedi mi?"];
             document.getElementById('checklists-container').innerHTML = list.map((it,i)=>`<label class="flex items-start space-x-2 p-2.5 rounded-xl bg-slate-50 border text-xs cursor-pointer"><input type="checkbox" class="custom-checkbox hidden" ${checkedMap[i]?'checked':''} onchange="checkedMap[${i}]=this.checked;localStorage.setItem('icra_chk_v4',JSON.stringify(checkedMap));"><div class="w-4 h-4 rounded border-2 border-slate-300 shrink-0 mt-0.5 flex items-center justify-center"><svg class="w-3 h-3 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><span>${it}</span></label>`).join('');
