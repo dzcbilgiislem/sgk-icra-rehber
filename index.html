@@ -900,6 +900,10 @@ Kurallar:
 - İlk paragrafı kalın (**...**) vurgulu, kısa bir özet olsun.
 - Ardından "- **Başlık:** açıklama" biçiminde kısa alt bölümler ekle.
 - İlgili yerlerde satır içi [1], [2] ... atıflarıyla kaynak parçasını göster.
+- "###" başlığı kullanma; bölüm başlıkları için sadece "**Başlık**" veya "- **Başlık:** açıklama" biçimini kullan.
+- Her [n] atfı yalnızca o numaralı kaynaktaki açıkça yazan bilgiyi doğrulamalıdır. Eski tarihli bir kaynağa (ör. 2024/12) yeni genelgeye (2026/24) ait bilgi atfedilmez.
+- Formülleri ve kanun numaralarını (ör. 6183 sayılı Kanun Madde 48 / 48/A) payda, birim ve tireler dâhil kaynakta geçtiği gibi eksiksiz aktar; metni bozmayıp, kısaltarak anlamı değiştirmeden özetle.
+- Eski ve yeni oran (varsa) ile süre/koşul farklarını birbirine karıştırmadan ayrı maddelerde belirt.
 - Bilgi parçalarda yoksa, bunu nazikçe belirt ve hangi belgelere bakıldığını söyle.
 - Cevabın en sonuna tek bir "💡" ile başlayan, ilgili bir takip sorusu ekle.
 - Türkçe, net ve maddeli yaz; parçalardan çıkmayan bilgiyi uydurma.`;
@@ -908,7 +912,10 @@ Kurallar:
             let html = escapeHTML(answer || '');
             // Kalın metin: **kalın**
             html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            // Tek ters tırnak: `kod` → ince kod elementi
+            html = html.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-[11px]">$1</code>');
             // [1], [2] ve [1, 2, 3] gibi virgüllü atıfları → tıklanabilir mavi rozetler
+            // rozetlerin arası ve önü bölünmez boşlukla ayrılır (satır başında tek başına kalmasın)
             html = html.replace(/\[([^\]]+)\]/g, (m, inner) => {
                 const nums = inner.split(',').map(s => s.trim()).filter(s => s !== '');
                 return nums.map((n) => {
@@ -916,7 +923,7 @@ Kurallar:
                     const c = aiSourceMatches[idx];
                     if (!c) return `[${n}]`;
                     return `<button type="button" onclick="openAssistantPdf(${idx})" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-[#1e3a8a] border border-blue-200 hover:bg-blue-100 active:bg-blue-200 transition shrink-0" title="${escapeHTML(c.file)} - Sayfa ${c.page}">[${n}]</button>`;
-                }).join(' ');
+                }).join('&nbsp;');
             });
             const lines = html.split('\n');
             const out = [];
@@ -928,6 +935,12 @@ Kurallar:
                 }
             };
             for (const line of lines) {
+                const heading = line.match(/^#{2,3}\s+(.+)$/);
+                if (heading) {
+                    flushList();
+                    out.push('<div class="font-bold text-[#1e3a8a] mt-3 mb-1">' + heading[1] + '</div>');
+                    continue;
+                }
                 if (/^\s*[-•–]\s+/.test(line)) {
                     listItems.push('<li>' + line.replace(/^\s*[-•–]\s+/, '') + '</li>');
                 } else {
@@ -961,15 +974,21 @@ Kurallar:
                     return;
                 }
                 const chunks = await searchIndexChunks(q);
-                aiSourceMatches = chunks;
+                // [1], [2] ... numaralarının en güncel belgeye (2026/24 vb.) ait olabilmesi için
+                // parçaları recencyBonusForFile (büyükten küçüğe), sonra baseScore ve sayfaya göre sırala.
+                aiSourceMatches = chunks.slice().sort((a, b) =>
+                    recencyBonusForFile(b.file) - recencyBonusForFile(a.file)
+                    || b.baseScore - a.baseScore
+                    || a.page - b.page
+                );
                 let userPrompt;
-                if (chunks.length === 0) {
+                if (aiSourceMatches.length === 0) {
                     userPrompt = 'Ekli dosyalarda bu soruyla eşleşen belge parçası bulunamadı.\n\nSoru: ' + q;
                 } else {
-                    const context = chunks.map((c, i) =>
-                        `[${i + 1}] Dosya: ${c.file} | Sayfa: ${c.page}\n${c.fullText}`
+                    const context = aiSourceMatches.map((c, i) =>
+                        `[${i + 1}] BELGE: ${c.file} | Sayfa: ${c.page}\n${c.fullText}`
                     ).join('\n\n');
-                    userPrompt = 'Aşağıdaki SGK genelge ve not parçaları [1], [2]... şeklinde numaralandırılmıştır:\n\n' + context + '\n\n---\n\nSoru: ' + q;
+                    userPrompt = 'Aşağıdaki SGK genelge ve not parçaları [1], [2]... şeklinde numaralandırılmıştır (baştaki sayı, parça numarasıdır):\n\n' + context + '\n\n---\n\nSoru: ' + q;
                 }
                 const { content, finishReason } = await callAiApi(SGK_SYSTEM_PROMPT, userPrompt);
                 let html;
