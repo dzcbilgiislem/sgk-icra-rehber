@@ -818,7 +818,7 @@
             return result;
         }
 
-        async function callAiApi(systemPrompt, userPrompt, maxTokens = 8000) {
+        async function callAiApi(systemPrompt, userPrompt, maxTokens = 8000, lengthRetry = true) {
             const url = aiSettings.provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://integrate.api.nvidia.com/v1/chat/completions';
             const headers = {
                 'Content-Type': 'application/json',
@@ -841,7 +841,7 @@
             if (!res.ok) {
                 // max_tokens desteklenmiyorsa (400) tek seferde 4000 ile yeniden dene
                 if (maxTokens !== 4000 && res.status === 400) {
-                    return callAiApi(systemPrompt, userPrompt, 4000);
+                    return callAiApi(systemPrompt, userPrompt, 4000, lengthRetry);
                 }
                 const err = new Error('HTTP ' + res.status);
                 err.status = res.status;
@@ -849,10 +849,13 @@
             }
             const data = await res.json();
             const choice = data.choices?.[0] || {};
-            return {
-                content: (choice.message?.content || '').trim(),
-                finishReason: choice.finish_reason || ''
-            };
+            const content = (choice.message?.content || '').trim();
+            const finishReason = choice.finish_reason || '';
+            // Boş içerik + finish_reason "length": tek seferde otomatik yeniden dene (en fazla toplam 2 deneme)
+            if (!content && finishReason === 'length' && lengthRetry) {
+                return callAiApi(systemPrompt, userPrompt, maxTokens, false);
+            }
+            return { content, finishReason };
         }
 
         function renderAiSourceCards() {
@@ -902,7 +905,7 @@
 Kurallar:
 - Kullanıcı selamlaşmışsa ("merhaba", "selam" vb.), parçalara bakmadan doğal ve samimi Türkçe karşılık ver ve nasıl yardımcı olabileceğini sor. "Doküman parçası bulunamadı" deme.
 - Mevzuat sorusu için cevabı en güncel genelgeye dayandır (ör. önce 2026/24 Sayılı Genelge, sonra 2026/7, 2024/12).
-- İlk paragraf kalın (**...**) vurgulu olsun ve sorunun doğrudan, kapsamlı özetini ver; oran değişimi varsa (ör. eski orandan yeni orana düşüş) ve yürürlük tarihini açıkça yaz.
+- İlk paragraf sorunun doğrudan, kapsamlı özetini ver; oran değişimi varsa (ör. eski orandan yeni orana düşüş) ve yürürlük tarihini açıkça yaz. İlk paragrafta yalnızca kritik oranları, tarihleri ve temel kavramları (**...**) kalın yap; paragrafın tamamını kalın yapma.
 - Ardından kaynaklarda bulunan tüm ilgili türleri, istisnaları, süre/oran kurallarını ve devam eden dosya hükümlerini "- **Başlık:** açıklama" biçiminde eksiksiz ama sade Türkçe ile açıkla; sadece tek satırlık kuru alıntılarla geçiştirme.
 - İlgili yerlerde satır içi [1], [2] ... atıflarıyla kaynak parçasını göster.
 - "###" başlığı kullanma; bölüm başlıkları için sadece "**Başlık**" veya "- **Başlık:** açıklama" biçimini kullan.
@@ -996,26 +999,15 @@ Kurallar:
                     userPrompt = 'Aşağıdaki SGK genelge ve not parçaları [1], [2]... şeklinde numaralandırılmıştır (baştaki sayı, parça numarasıdır):\n\n' + context + '\n\n---\n\nSoru: ' + q;
                 }
                 const { content, finishReason } = await callAiApi(SGK_SYSTEM_PROMPT, userPrompt);
-                let finalContent = content;
-                let finalFinishReason = finishReason;
-                // Boş yanıt ve finish_reason "length" gelirse: openrouter/free yönlendiricisi
-                // başka bir modele düşüp tamamlayabilir, tek seferde otomatik yeniden dene.
-                if (!finalContent && finalFinishReason === 'length') {
-                    const retry = await callAiApi(SGK_SYSTEM_PROMPT, userPrompt);
-                    if (retry.content) {
-                        finalContent = retry.content;
-                        finalFinishReason = retry.finishReason;
-                    }
-                }
                 let html;
-                if (!finalContent) {
-                    if (finalFinishReason === 'length') {
+                if (!content) {
+                    if (finishReason === 'length') {
                         html = '<div class="text-amber-800 font-semibold text-xs">Cevap, model tarafından uzunluk sınırına ulaşıldıktan sonra boş döndü. Lütfen sorunuzu daha kısa veya daha net bir şekilde ifade edin ve tekrar deneyin.</div>';
                     } else {
                         html = '<div class="text-amber-800 font-semibold text-xs">Cevap boş döndü. Lütfen tekrar deneyin.</div>';
                     }
                 } else {
-                    html = renderAssistantHtml(finalContent);
+                    html = renderAssistantHtml(content);
                 }
                 if (chunks.length > 0) html += renderAiSourceCards();
                 else html += '<div class="mt-3 pt-2 border-t border-amber-300"><div class="text-[10px] font-bold text-amber-700 uppercase mb-1">Kaynak</div><p class="text-xs text-amber-800">Eşleşen belge parçası bulunamadı.</p></div>';
